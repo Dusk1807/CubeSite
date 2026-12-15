@@ -23,12 +23,32 @@
     <section>
       <h4>Kamera</h4>
       <div class="seg wide">
-        <button data-cam="persp">Perspektive</button>
+        <button data-cam="persp">Schräg</button>
         <button data-cam="top">Draufsicht</button>
         <button data-cam="bottom">Unten</button>
         <button data-cam="front">Vorne</button>
         <button data-cam="right">Seite</button>
       </div>
+    </section>
+    <section>
+      <h4>Maße (mm) <button id="btn-mass-reset" class="mini" title="Standardmaße">Standard</button></h4>
+      <div class="mass-grid">
+        <label>Würfelkante <input type="number" step="1" data-mass="wuerfel" /></label>
+        <label>Spiel je Seite <input type="number" step="0.5" data-mass="spiel" /></label>
+        <label>Trennsteg <input type="number" step="1" data-mass="steg" /></label>
+        <label>Rahmenbreite <input type="number" step="1" data-mass="rahmen" /></label>
+        <label>Rahmenhöhe <input type="number" step="1" data-mass="rahmenHoehe" /></label>
+        <label>Rand Bodenplatte <input type="number" step="1" data-mass="rand" /></label>
+        <label>Plattenstärke <input type="number" step="1" data-mass="platte" /></label>
+      </div>
+      <table class="mass-info"><tbody id="mass-info"></tbody></table>
+      <label class="check"><input type="checkbox" data-setting="masslinien" /> Maßlinien anzeigen</label>
+      <label>Projektion
+        <select data-setting="projektion">
+          <option value="ortho">Technische Zeichnung (ohne Perspektive)</option>
+          <option value="persp">Perspektivisch</option>
+        </select>
+      </label>
     </section>
     <section>
       <h4>Zustand</h4>
@@ -40,7 +60,8 @@
       <p id="plan-status" class="status"></p>
     </section>
     <section>
-      <h4>Würfel</h4>
+      <h4>Würfel <button id="btn-editor" class="mini">✎ Motive bearbeiten</button></h4>
+      <p id="data-note" class="status warn"></p>
       <table class="cubes">
         <thead><tr><th>#</th><th>Fach</th><th>Tonne</th><th>Richtiger Müll</th><th>Oben</th><th></th></tr></thead>
         <tbody id="cube-table"></tbody>
@@ -89,37 +110,39 @@
 
   <div id="gizmo" class="gizmo" title="Auf eine Fläche klicken, um in diese Ansicht zu springen"></div>
 
-  <header class="topbar demo-only">
+  <header class="topbar demo-only demo-ui">
     <div class="title">
       <h1>Müll-Würfel</h1>
-      <p>Welcher Müll gehört in welche Tonne?</p>
+      <p data-i18n="subtitle">Welcher Müll gehört in welche Tonne?</p>
     </div>
     <nav class="actions">
-      <button data-action="shuffle" title="Würfel durcheinander bringen">🔀 Mischen</button>
-      <button data-action="reset" title="Alle Tonnen nach oben">↺ Neu</button>
-      <button data-action="solve" title="Lösung zeigen">💡 Lösung</button>
+      <select id="lang" class="lang" data-setting="sprache" title="Sprache / Language"></select>
+      <button data-action="shuffle" data-i18n="shuffle">🔀 Mischen</button>
+      <button data-action="reset" data-i18n="reset">↺ Neu</button>
+      <button data-action="solve" data-i18n="solve">💡 Lösung</button>
       <button id="btn-settings" class="icon" title="Einstellungen">⚙</button>
       <button id="btn-help" class="icon" title="Anleitung">?</button>
     </nav>
   </header>
 
-  <div id="counter" class="counter demo-only hidden"></div>
+  <div id="counter" class="counter demo-only hidden demo-ui"></div>
 
-  <div id="settings" class="panel settings hidden">
-    <h3>Einstellungen</h3>
-    <label>LEDs leuchten
+  <div id="settings" class="panel settings hidden demo-ui">
+    <h3 data-i18n="settings">Einstellungen</h3>
+    <label><span data-i18n="ledMode">LEDs leuchten</span>
       <select data-setting="ledModus">
-        <option value="alle">wenn alle 9 richtig sind</option>
-        <option value="reihen">pro richtiger Reihe / Spalte</option>
+        <option value="alle" data-i18n="ledAll">wenn alle 9 richtig sind</option>
+        <option value="reihen" data-i18n="ledRows">pro richtiger Reihe / Spalte</option>
       </select>
     </label>
-    <label class="check"><input type="checkbox" data-setting="beschriftung" /> Namen unter den Bildern</label>
-    <label class="check"><input type="checkbox" data-setting="zaehler" /> Zähler „x von 9 richtig“</label>
-    <label class="check"><input type="checkbox" data-setting="toene" /> Töne</label>
+    <label class="check"><input type="checkbox" data-setting="erklaerung" /> <span data-i18n="explain">Erklärungen anzeigen</span></label>
+    <label class="check"><input type="checkbox" data-setting="beschriftung" /> <span data-i18n="labels">Namen unter den Bildern</span></label>
+    <label class="check"><input type="checkbox" data-setting="zaehler" /> <span data-i18n="counterOpt">Zähler „x von 9 richtig“</span></label>
+    <label class="check"><input type="checkbox" data-setting="toene" /> <span data-i18n="sound">Töne</span></label>
   </div>
 
-  <div id="hold" class="holdbar hidden">
-    <div class="hold-info">Oben liegt: <b id="hold-top">–</b></div>
+  <div id="hold" class="holdbar hidden demo-ui">
+    <div class="hold-info"><span data-i18n="holdTop">Oben liegt:</span> <b id="hold-top">–</b></div>
     <div class="hold-controls">
       <button data-rot="left" title="nach links kippen (←)">⬅</button>
       <button data-rot="up" title="nach hinten kippen (↑)">⬆</button>
@@ -127,27 +150,33 @@
       <button data-rot="right" title="nach rechts kippen (→)">➡</button>
       <button data-rot="spinL" title="drehen (Q)">⟲</button>
       <button data-rot="spinR" title="drehen (E)">⟳</button>
-      <button id="btn-back" class="primary">Zurücklegen ✓</button>
+      <button id="btn-why" class="why demo-only" data-i18n="why">Warum?</button>
+      <button id="btn-back" class="primary" data-i18n="back">Zurücklegen ✓</button>
     </div>
-    <div class="hold-hint">Würfel mit der Maus/dem Finger drehen · Auf ein anderes Fach klicken zum Tauschen</div>
+    <div class="hold-hint" data-i18n="holdHint">Würfel mit der Maus/dem Finger drehen · Auf ein anderes Fach klicken zum Tauschen</div>
   </div>
 
-  <div id="hint" class="hint demo-only">Klicke auf einen Würfel, um ihn herauszunehmen · Ziehen dreht das Modell · Mausrad/zwei Finger zoomt</div>
+  <div id="hint" class="hint demo-only demo-ui" data-i18n="hint">Klicke auf einen Würfel, um ihn herauszunehmen · Ziehen dreht das Modell · Mausrad/zwei Finger zoomt</div>
 
-  <div id="success" class="success hidden">
-    <div class="success-card">🎉 Super! Alles richtig sortiert!</div>
+  <div id="explain" class="explain hidden demo-ui" role="status">
+    <b id="explain-title"></b>
+    <p id="explain-text"></p>
   </div>
 
-  <div id="help" class="overlay hidden">
+  <div id="success" class="success hidden demo-ui">
+    <div class="success-card" data-i18n="success">🎉 Super! Alles richtig sortiert!</div>
+  </div>
+
+  <div id="help" class="overlay hidden demo-ui">
     <div class="panel help-card">
-      <h2>So geht's</h2>
+      <h2 data-i18n="helpTitle">So geht's</h2>
       <ol>
-        <li><b>Schau dir die Tonne</b> oben auf jedem Würfel an.</li>
-        <li><b>Nimm den Würfel heraus</b> (anklicken) und dreh ihn – auf den anderen Seiten ist Müll.</li>
-        <li><b>Dreh den passenden Müll nach oben</b> und leg den Würfel zurück.</li>
+        <li data-i18n-html="help1"><b>Schau dir die Tonne</b> oben auf jedem Würfel an.</li>
+        <li data-i18n-html="help2"><b>Nimm den Würfel heraus</b> (anklicken) und dreh ihn – auf den anderen Seiten ist Müll.</li>
+        <li data-i18n-html="help3"><b>Dreh den passenden Müll nach oben</b> und leg den Würfel zurück.</li>
       </ol>
-      <p>Wenn alle Würfel richtig liegen, <b>leuchten die Lichter</b>! 💡</p>
-      <button id="btn-start" class="primary big">Los geht's!</button>
+      <p data-i18n-html="helpLights">Wenn alle Würfel richtig liegen, <b>leuchten die Lichter</b>! 💡</p>
+      <button id="btn-start" class="primary big" data-i18n="start">Los geht's!</button>
     </div>
   </div>
 

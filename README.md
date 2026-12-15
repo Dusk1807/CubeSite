@@ -20,7 +20,14 @@ Es gibt zwei Seiten:
   Navigationswürfel unten rechts (X/Y/Z, Klick auf eine Fläche springt in diese Ansicht), Blick von unten
   auf die Sensoren, Würfel wahlweise in Holzoptik oder als einfache Würfel, LEDs mit einstellbarer
   Anzahl pro Seite, Farbe und Animation (Dauerlicht, Pulsieren, Blinken, Lauflicht, Regenbogen).
-- **Demo (kindgerecht)**: das Spiel mit Holzoptik, großen Buttons, Klängen und Konfetti.
+  **Maße (mm)**: Würfelkante, Spiel, Trennsteg, Rahmenbreite/-höhe, Rand und Plattenstärke einstellbar;
+  das Modell wird daraus neu berechnet. Maßlinien wie in einer technischen Zeichnung (Kettenmaß,
+  Außenmaße, Höhen) und wahlweise Projektion ohne Perspektive.
+  **Motiv-Editor** („✎ Motive bearbeiten“): Tonne und Müll-Teile je Würfel wählen, eigene Teile mit
+  Bild und Erklärung anlegen, Prüfung „genau ein passendes Teil“, Austausch per JSON.
+- **Demo (kindgerecht)**: das Spiel mit Holzoptik, großen Buttons, Klängen und Konfetti,
+  Erklärungen beim Zurücklegen („Richtig! …“ / „Hmm … gehört in …“) und Knopf „Warum?“,
+  Sprachen: Deutsch, Englisch, Türkisch, Arabisch, Ukrainisch (Übersetzungen bitte von Muttersprachlern prüfen).
 
 Die LEDs sitzen auf allen vier Seiten (je 3): links/rechts stehen für die Reihen, vorne/hinten für die Spalten.
 
@@ -37,7 +44,9 @@ Die LEDs sitzen auf allen vier Seiten (je 3): links/rechts stehen für die Reihe
 Alles Inhaltliche steht in [`src/config.js`](src/config.js):
 
 - `WUERFEL` – welche Tonne und welche 5 Müll-Motive auf jedem Würfel sind
-- `MUELL` / `TONNEN` – Namen, Farben und Zuordnung
+- `MUELL` / `TONNEN` – Namen, Farben, Zuordnung und Erklärungen
+- `MASSE` – Standardmaße in mm
+- Übersetzungen in [`src/i18n.js`](src/i18n.js)
 - `EINSTELLUNGEN` – z. B. `ledModus: 'alle'` oder `'reihen'` (jede LED = eine Reihe/Spalte)
 
 Die Zeichnungen sind einfache SVGs in [`src/icons.js`](src/icons.js).

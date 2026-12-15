@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { ICONS, tonneSvg, wrapSvg } from './icons.js';
-import { TONNEN, MUELL } from './config.js';
+import { TONNEN } from './config.js';
+import { data, binName, itemName } from './store.js';
 
 const SIZE = 512;
 
@@ -51,21 +52,31 @@ export function woodTexture(opts, repeat = [1, 1]) {
 
 // ---------- SVG -> Bild ----------
 const imageCache = new Map();
-function svgSource(key) {
+// Platzhalter für eigene Teile ohne Bild
+const PLATZHALTER = `<rect x="40" y="40" width="120" height="120" rx="18" fill="#eef2f6" stroke="#9aa7b4" stroke-width="5" stroke-dasharray="12 8"/>
+  <text x="100" y="125" font-size="72" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif" fill="#9aa7b4">?</text>`;
+
+// Bildquelle: Tonne -> SVG, eigenes Bild (Motiv-Editor) -> Daten-URL, sonst eingebaute Zeichnung
+function imageSource(key) {
   const [kind, id] = key.split(':');
-  if (kind === 'tonne') return tonneSvg(id, TONNEN[id]);
-  if (!ICONS[id]) console.warn('Kein Motiv für', id);
-  return ICONS[id] || '';
+  if (kind === 'tonne') return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(wrapSvg(tonneSvg(id, TONNEN[id])));
+  const it = data.muell[id];
+  if (it?.bild) return it.bild;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(wrapSvg(ICONS[id] || PLATZHALTER));
+}
+
+export function iconUrl(id) {
+  return imageSource('muell:' + id);
 }
 
 function loadSvg(key) {
   if (imageCache.has(key)) return imageCache.get(key);
-  const inner = svgSource(key);
+  const src = imageSource(key);
   const p = new Promise((resolve) => {
     const img = new Image();
     img.onload = () => resolve(img);
     img.onerror = () => { console.warn('Bild konnte nicht geladen werden:', key); resolve(null); };
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(wrapSvg(inner));
+    img.src = src;
   });
   imageCache.set(key, p);
   return p;
@@ -74,7 +85,7 @@ function loadSvg(key) {
 export async function preloadImages() {
   await Promise.all([
     ...Object.keys(TONNEN).map((id) => loadSvg('tonne:' + id)),
-    ...Object.keys(MUELL).map((id) => loadSvg('muell:' + id)),
+    ...Object.keys(data.muell).map((id) => loadSvg('muell:' + id)),
   ]);
 }
 
@@ -129,10 +140,15 @@ async function drawFace(canvas, kind, id, label) {
 
   const iconSize = label ? 330 : 400;
   const iy = label ? 40 : (SIZE - iconSize) / 2;
-  if (img) g.drawImage(img, (SIZE - iconSize) / 2, iy, iconSize, iconSize);
+  if (img) {
+    // eigene Fotos im Seitenverhältnis einpassen
+    const r = Math.min(iconSize / img.width, iconSize / img.height) || 1;
+    const w = img.width * r, h = img.height * r;
+    g.drawImage(img, (SIZE - w) / 2, iy + (iconSize - h) / 2, w, h);
+  }
 
   if (label) {
-    const text = kind === 'tonne' ? TONNEN[id].name : MUELL[id].name;
+    const text = kind === 'tonne' ? binName(id) : itemName(id);
     fitText(g, text, SIZE - 110, 46);
     g.textAlign = 'center';
     g.textBaseline = 'middle';
@@ -180,6 +196,13 @@ export async function setLabels(on) {
     await drawFace(f.canvas, f.kind, f.id, on);
     f.texture.needsUpdate = true;
   }));
+}
+
+// Nach Änderungen im Motiv-Editor: alle Bilder und Seiten neu erzeugen
+export function clearTextures() {
+  for (const f of faceCache.values()) f.texture.dispose();
+  faceCache.clear();
+  imageCache.clear();
 }
 
 // Zugriff auf die gezeichnete Würfelseite (z. B. für die Abwicklung in der Planungsansicht)

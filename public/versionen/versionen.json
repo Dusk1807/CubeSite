@@ -54,5 +54,11 @@
     "titel": "Workflow auf Node 24",
     "notizen": "Nur der Veröffentlichungs-Ablauf wurde aktualisiert, Website unverändert.",
     "commit": "053186ae289009aa66e76a1fe804d44e4b443cb4"
+  },
+  {
+    "version": "2.0.0",
+    "datum": "2026-12-15",
+    "titel": "Echte Maße, Motiv-Editor, Sprachen",
+    "notizen": "Planung: Maße in mm einstellbar, Maßlinien wie in einer technischen Zeichnung, Projektion ohne Perspektive, Schrägansicht. Motiv-Editor mit eigenen Teilen, Bildern und Erklärungen. Demo: Erklärungen beim Zurücklegen, Knopf „Warum?“, fünf Sprachen (DE, EN, TR, AR, UK)."
   }
 ]

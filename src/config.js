@@ -15,31 +15,31 @@ export const TONNEN = {
 // Die Zeichnungen dazu stehen in src/icons.js (gleiche ID).
 export const MUELL = {
   // Papier
-  zeitung:     { name: 'Zeitung', tonne: 'papier' },
-  karton:      { name: 'Karton', tonne: 'papier' },
-  eierkarton:  { name: 'Eierkarton', tonne: 'papier' },
-  papiertuete: { name: 'Papiertüte', tonne: 'papier' },
-  brief:       { name: 'Briefumschlag', tonne: 'papier' },
-  heft:        { name: 'Altes Heft', tonne: 'papier' },
+  zeitung:     { name: 'Zeitung', tonne: 'papier', erklaerung: 'Zeitungen sind aus Papier – daraus kann neues Papier werden.' },
+  karton:      { name: 'Karton', tonne: 'papier', erklaerung: 'Kartons bestehen aus Pappe. Zusammenfalten, dann passt mehr hinein.' },
+  eierkarton:  { name: 'Eierkarton', tonne: 'papier', erklaerung: 'Eierkartons sind aus Pappe und gehören deshalb ins Altpapier.' },
+  papiertuete: { name: 'Papiertüte', tonne: 'papier', erklaerung: 'Papiertüten sind aus Papier und können wiederverwertet werden.' },
+  brief:       { name: 'Briefumschlag', tonne: 'papier', erklaerung: 'Briefumschläge sind aus Papier – auch die mit Sichtfenster.' },
+  heft:        { name: 'Altes Heft', tonne: 'papier', erklaerung: 'Alte Hefte sind aus Papier und gehören ins Altpapier.' },
   // Gelbe Tonne / Leichtverpackung
-  joghurt:     { name: 'Joghurtbecher', tonne: 'gelb' },
-  dose:        { name: 'Konservendose', tonne: 'gelb' },
-  milch:       { name: 'Milchkarton', tonne: 'gelb' },
-  chips:       { name: 'Chipstüte', tonne: 'gelb' },
-  shampoo:     { name: 'Shampooflasche', tonne: 'gelb' },
+  joghurt:     { name: 'Joghurtbecher', tonne: 'gelb', erklaerung: 'Der Joghurtbecher ist eine Verpackung aus Plastik – ab in die Gelbe Tonne!' },
+  dose:        { name: 'Konservendose', tonne: 'gelb', erklaerung: 'Dosen sind Verpackungen aus Metall. Sie gehören in die Gelbe Tonne.' },
+  milch:       { name: 'Milchkarton', tonne: 'gelb', erklaerung: 'Milchkartons sehen aus wie Papier, haben innen aber Plastik und Alu. Deshalb: Gelbe Tonne!' },
+  chips:       { name: 'Chipstüte', tonne: 'gelb', erklaerung: 'Chipstüten sind Verpackungen aus Plastik und Alu – Gelbe Tonne.' },
+  shampoo:     { name: 'Shampooflasche', tonne: 'gelb', erklaerung: 'Leere Shampooflaschen sind Plastikverpackungen und gehören in die Gelbe Tonne.' },
   // Restmüll
-  windel:      { name: 'Windel', tonne: 'rest' },
-  tasse:       { name: 'Kaputte Tasse', tonne: 'rest' },
-  staubsauger: { name: 'Staubsaugerbeutel', tonne: 'rest' },
-  taschentuch: { name: 'Benutztes Taschentuch', tonne: 'rest' },
-  kaugummi:    { name: 'Kaugummi', tonne: 'rest' },
-  zahnbuerste: { name: 'Alte Zahnbürste', tonne: 'rest' },
+  windel:      { name: 'Windel', tonne: 'rest', erklaerung: 'Windeln kann man nicht recyceln. Sie gehören in den Restmüll.' },
+  tasse:       { name: 'Kaputte Tasse', tonne: 'rest', erklaerung: 'Kaputtes Geschirr ist kein Glas und keine Verpackung – es kommt in den Restmüll.' },
+  staubsauger: { name: 'Staubsaugerbeutel', tonne: 'rest', erklaerung: 'Staubsaugerbeutel voller Staub und Schmutz gehören in den Restmüll.' },
+  taschentuch: { name: 'Benutztes Taschentuch', tonne: 'rest', erklaerung: 'Benutzte Taschentücher sind schmutzig und können nicht recycelt werden – Restmüll.' },
+  kaugummi:    { name: 'Kaugummi', tonne: 'rest', erklaerung: 'Kaugummi lässt sich nicht verwerten. Er gehört in den Restmüll – nie auf die Straße!' },
+  zahnbuerste: { name: 'Alte Zahnbürste', tonne: 'rest', erklaerung: 'Eine Zahnbürste ist keine Verpackung. Deshalb kommt sie in den Restmüll.' },
   // Biomüll
-  apfel:       { name: 'Apfelrest', tonne: 'bio' },
-  banane:      { name: 'Bananenschale', tonne: 'bio' },
-  eierschale:  { name: 'Eierschalen', tonne: 'bio' },
-  salat:       { name: 'Salatblatt', tonne: 'bio' },
-  teebeutel:   { name: 'Teebeutel', tonne: 'bio' },
+  apfel:       { name: 'Apfelrest', tonne: 'bio', erklaerung: 'Apfelreste verrotten und werden zu Kompost – ab in den Biomüll.' },
+  banane:      { name: 'Bananenschale', tonne: 'bio', erklaerung: 'Bananenschalen sind Essensreste. Im Biomüll wird daraus neue Erde.' },
+  eierschale:  { name: 'Eierschalen', tonne: 'bio', erklaerung: 'Eierschalen sind Küchenabfälle und gehören in den Biomüll.' },
+  salat:       { name: 'Salatblatt', tonne: 'bio', erklaerung: 'Salatblätter sind Essensreste und kommen in den Biomüll.' },
+  teebeutel:   { name: 'Teebeutel', tonne: 'bio', erklaerung: 'Benutzte Teebeutel dürfen in den Biomüll.' },
 };
 
 // Die 9 Würfel, Reihe für Reihe (oben links -> unten rechts).
@@ -59,6 +59,17 @@ export const WUERFEL = [
   { tonne: 'bio',    muell: ['staubsauger', 'apfel', 'papiertuete', 'chips', 'heft'] },
 ];
 
+// Echte Maße des Modells in Millimetern (in der Planungsansicht änderbar).
+export const MASSE = {
+  wuerfel: 80,       // Kantenlänge eines Würfels
+  spiel: 1,          // Luft zwischen Würfel und Fach (je Seite)
+  steg: 8,           // Breite der Trennstege zwischen den Fächern
+  rahmen: 10,        // Breite des Außenrahmens
+  rahmenHoehe: 20,   // Höhe von Rahmen und Stegen über der Bodenplatte
+  rand: 40,          // Rand der Bodenplatte außerhalb des Rahmens (dort sitzen die LEDs)
+  platte: 12,        // Stärke der Bodenplatte
+};
+
 // Allgemeine Einstellungen (Startwerte; einiges ist auch im ⚙-Menü umschaltbar).
 export const EINSTELLUNGEN = {
   // 'alle'   = alle LEDs leuchten erst, wenn ALLE 9 Würfel richtig liegen
@@ -70,6 +81,10 @@ export const EINSTELLUNGEN = {
   ledAnimation: 'an',
   wuerfelStil: 'holz',   // 'holz' oder 'einfach'
   durchsichtig: true,    // Planung: Würfel durchsichtig darstellen (Demo immer Holz)
+  projektion: 'ortho',   // Planung: 'ortho' (technische Zeichnung) oder 'persp'
+  masslinien: true,      // Planung: Maßlinien anzeigen
+  erklaerung: true,      // Demo: Erklärung beim Zurücklegen
+  sprache: 'de',         // Demo: de | en | tr | ar | uk
   beschriftung: true,   // Namen unter den Motiven anzeigen
   zaehler: false,       // "x von 9 richtig" anzeigen
   toene: true,          // Klänge bei Aktionen / Erfolg

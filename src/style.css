@@ -238,3 +238,96 @@ body[data-locked] { --bar: 0px; }
 body[data-locked] .viewbar { display: none; }
 .viewbar .ver { margin-left: auto; color: #9fb3c8; text-decoration: none; font-size: 13px; }
 .viewbar .ver:hover { color: #fff; text-decoration: underline; }
+
+/* ============================================================
+   Maße, Maßlinien, technische Zeichnung
+   ============================================================ */
+.dim {
+  font: 600 11px ui-monospace, "SF Mono", Consolas, monospace; color: #1d2733;
+  background: rgba(255,255,255,.92); padding: 0 4px; border-radius: 2px; white-space: nowrap;
+}
+.status:empty { display: none; }
+.status.warn { background: #fdecea; color: #9b2c22; }
+.planpanel h4 { display: flex; align-items: center; gap: 6px; }
+.planpanel button.mini { margin-left: auto; padding: 2px 8px; font-size: 11px; }
+.mass-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+.mass-grid label { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: #5b6b7d; margin: 0; }
+.mass-grid input { width: 100%; box-sizing: border-box; font: 600 13px system-ui, sans-serif; padding: 4px 6px; border: 1px solid #b8c4d2; border-radius: 5px; }
+.mass-grid input.bad { border-color: #c0392b; background: #fdecea; }
+table.mass-info { width: 100%; border-collapse: collapse; margin: 10px 0 8px; font-size: 12px; }
+table.mass-info th { text-align: left; font-weight: 500; color: #5b6b7d; padding: 2px 0; }
+table.mass-info td { text-align: right; font: 600 12px ui-monospace, Consolas, monospace; padding: 2px 0; }
+
+/* ============================================================
+   Demo: Erklärung, Sprache
+   ============================================================ */
+.explain {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: 150px; z-index: 30;
+  width: min(560px, calc(100vw - 24px)); box-sizing: border-box;
+  background: #fff; border-radius: 16px; padding: 12px 16px; cursor: pointer;
+  box-shadow: 0 8px 28px rgba(0,0,0,.18); border-left: 8px solid #3d7cc9;
+  animation: pop .25s ease-out;
+}
+.explain.good { border-color: #2ea44f; }
+.explain.bad { border-color: #e8590c; }
+.explain b { display: block; font-size: 17px; margin-bottom: 4px; }
+.explain p { margin: 0; font-size: 15px; line-height: 1.4; }
+.explain[dir="rtl"] { border-left: 0; border-right: 8px solid #3d7cc9; }
+.explain.good[dir="rtl"] { border-right-color: #2ea44f; }
+.explain.bad[dir="rtl"] { border-right-color: #e8590c; }
+@keyframes pop { from { opacity: 0; transform: translate(-50%, 10px); } }
+body[data-view="plan"] .explain { display: none !important; }
+select.lang { font: 600 14px system-ui, sans-serif; border-radius: 10px; padding: 6px 8px; border: 2px solid #e2d3b9; background: #fff; }
+.holdbar .why { background: #fff6d6; }
+
+/* ============================================================
+   Motiv-Editor
+   ============================================================ */
+.editor-overlay {
+  position: fixed; inset: 0; z-index: 100; background: rgba(20,30,45,.45);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  font: 13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1d2733;
+}
+.editor {
+  background: #fff; border-radius: 12px; width: min(1100px, 100%); max-height: 100%;
+  display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,.3); overflow: hidden;
+}
+.editor header, .editor footer { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid #e6ecf2; flex-wrap: wrap; }
+.editor footer { border-top: 1px solid #e6ecf2; border-bottom: 0; }
+.editor header h2 { margin: 0; font-size: 17px; }
+.editor header .x { margin-left: auto; }
+.editor .body { overflow: auto; padding: 12px 16px; flex: 1; }
+.editor .msg { margin-right: auto; color: #9b2c22; font-weight: 600; }
+.editor button {
+  font: 600 13px system-ui, sans-serif; border: 1px solid #b8c4d2; border-radius: 6px;
+  padding: 6px 10px; background: #f7f9fc; color: #1d2733; cursor: pointer; box-shadow: none;
+}
+.editor button:hover { background: #e9f0f8; }
+.editor button:disabled { opacity: .45; cursor: default; }
+.editor button.primary { background: #3d7cc9; color: #fff; border-color: #3d7cc9; }
+.editor .seg { border-color: #b8c4d2; }
+.editor .seg button { border: 0; border-radius: 0; background: #fff; }
+.editor .seg button + button { border-left: 1px solid #b8c4d2; }
+.editor .seg button.on { background: #3d7cc9; color: #fff; }
+.editor .intro { margin: 0 0 10px; color: #5b6b7d; }
+.editor select, .editor input, .editor textarea { font: 13px system-ui, sans-serif; border: 1px solid #b8c4d2; border-radius: 5px; padding: 4px 6px; box-sizing: border-box; }
+.editor .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+table.ed-cubes { border-collapse: collapse; width: 100%; }
+table.ed-cubes th { text-align: left; color: #5b6b7d; font-weight: 600; padding: 4px; border-bottom: 1px solid #d3dce6; }
+table.ed-cubes td { padding: 4px; border-bottom: 1px solid #eef2f6; vertical-align: middle; }
+table.ed-cubes td img { width: 34px; height: 34px; object-fit: contain; display: block; margin-bottom: 2px; }
+table.ed-cubes td select { max-width: 130px; }
+table.ed-cubes td.match { background: #e6f5ea; }
+table.ed-cubes td.ok { color: #1e8a3c; font-weight: 700; }
+table.ed-cubes td.bad { color: #c0392b; font-weight: 600; }
+.ed-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; }
+.ed-item { display: flex; gap: 10px; border: 1px solid #d3dce6; border-radius: 8px; padding: 8px; }
+.ed-item img { width: 64px; height: 64px; object-fit: contain; flex: none; }
+.ed-item .fields { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.ed-item input[data-f="name"] { flex: 1; min-width: 100px; }
+.ed-item textarea { width: 100%; resize: vertical; }
+.editor .file { border: 1px dashed #8aa0b8; border-radius: 6px; padding: 5px 9px; cursor: pointer; font-weight: 600; }
+.editor .file input { display: none; }
+.editor .add { margin-top: 10px; }
+.editor .json { padding: 10px 16px; border-top: 1px solid #e6ecf2; }
+.editor .json textarea { width: 100%; font-family: ui-monospace, Consolas, monospace; }
