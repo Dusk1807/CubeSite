@@ -81,7 +81,7 @@ export const EINSTELLUNGEN = {
   ledAnimation: 'an',
   wuerfelStil: 'holz',   // 'holz' oder 'einfach'
   durchsichtig: true,    // Planung: Würfel durchsichtig darstellen (Demo immer Holz)
-  projektion: 'ortho',   // Planung: 'ortho' (technische Zeichnung) oder 'persp'
+  projektion: 'persp',   // Planung: 'persp' (perspektivisch) oder 'ortho' (technische Zeichnung)
   masslinien: true,      // Planung: Maßlinien anzeigen
   erklaerung: true,      // Demo: Erklärung beim Zurücklegen
   sprache: 'de',         // Demo: de | en | tr | ar | uk

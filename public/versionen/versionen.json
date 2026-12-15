@@ -60,5 +60,11 @@
     "datum": "2026-12-15",
     "titel": "Echte Maße, Motiv-Editor, Sprachen",
     "notizen": "Planung: Maße in mm einstellbar, Maßlinien wie in einer technischen Zeichnung, Projektion ohne Perspektive, Schrägansicht. Motiv-Editor mit eigenen Teilen, Bildern und Erklärungen. Demo: Erklärungen beim Zurücklegen, Knopf „Warum?“, fünf Sprachen (DE, EN, TR, AR, UK)."
+  },
+  {
+    "version": "2.0.1",
+    "datum": "2026-12-15",
+    "titel": "Perspektive als Standard",
+    "notizen": "Planung startet jetzt perspektivisch; die technische Zeichnung (ohne Perspektive) bleibt unter „Projektion“ wählbar."
   }
 ]

@@ -14,10 +14,12 @@ import { createGizmo } from './gizmo.js';
 // Einstellungen (werden im Browser gespeichert)
 // ------------------------------------------------------------
 const STORE = 'muellwuerfel-einstellungen';
-const settings = { ...EINSTELLUNGEN, masse: { ...MASSE } };
+const settings = { ...EINSTELLUNGEN, masse: { ...MASSE }, stand: 2 };
 try {
   const saved = JSON.parse(localStorage.getItem(STORE) || '{}');
-  Object.assign(settings, saved, { masse: { ...MASSE, ...(saved.masse || {}) } });
+  // ab v2.0.1 ist "perspektivisch" Standard: alte gespeicherte Projektion einmalig verwerfen
+  if ((saved.stand || 0) < 2) delete saved.projektion;
+  Object.assign(settings, saved, { masse: { ...MASSE, ...(saved.masse || {}) }, stand: 2 });
 } catch { /* egal */ }
 const saveSettings = () => { try { localStorage.setItem(STORE, JSON.stringify(settings)); } catch { /* egal */ } };
 
