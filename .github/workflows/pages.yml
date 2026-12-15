@@ -2,7 +2,7 @@ name: Website veröffentlichen
 
 on:
   push:
-    branches: [claude/laughing-babbage-fmh2u0, main]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
