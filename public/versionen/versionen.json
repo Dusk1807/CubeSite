@@ -78,5 +78,11 @@
     "datum": "2026-12-15",
     "titel": "aha-Design und Impressum",
     "notizen": "Demo im Erscheinungsbild von aha (Logo, Farben, Schrift); Fußleiste mit Impressum und Datenschutz auf beiden Seiten, in der Planung weiß und schmal."
+  },
+  {
+    "version": "2.1.1",
+    "datum": "2026-12-15",
+    "titel": "Mischen und Neu in der Demo",
+    "notizen": "Demo: „Mischen“ und „Neu“ verteilen die Würfel zufällig auf die Fächer, die Tonnen zeigen dabei immer nach oben."
   }
 ]

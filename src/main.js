@@ -711,14 +711,35 @@ function arrange(slotFn, quatFn) {
   evaluate(700);
 }
 
+// zufällige Reihenfolge der Fächer – immer anders als die aktuelle
+function randomSlots() {
+  const now = cubes.map((c) => c.slot);
+  let perm;
+  do {
+    perm = [...Array(9).keys()];
+    for (let i = perm.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [perm[i], perm[j]] = [perm[j], perm[i]];
+    }
+  } while (perm.every((s, i) => s === now[i]));
+  return perm;
+}
 function shuffle() {
-  const perm = [...Array(9).keys()].sort(() => Math.random() - 0.5);
+  const perm = randomSlots();
+  // Demo: nur die Plätze tauschen, die Tonnen zeigen weiter nach oben.
+  // Planung: zusätzlich zufällig gedreht (zum Testen von Magnet und Sensor).
   arrange((c, i) => perm[i], (c) => {
+    if (view === 'demo') return readable(TONNEN_FACE);
     const faces = [0, 1, 2, 3, 4, 5].filter((f) => f !== c.correctFace);
     return readable(faces[Math.floor(Math.random() * faces.length)]);
   });
 }
-const resetAll = () => arrange((c, i) => i, () => readable(TONNEN_FACE));
+// Demo: "Neu" startet eine neue Runde mit neuer Anordnung, Tonnen oben.
+// Planung: "Tonnen nach oben" stellt den Grundzustand (W1–W9 der Reihe nach) her.
+const resetAll = () => {
+  if (view === 'demo') { const perm = randomSlots(); arrange((c, i) => perm[i], () => readable(TONNEN_FACE)); }
+  else arrange((c, i) => i, () => readable(TONNEN_FACE));
+};
 const solve = () => arrange((c) => c.slot, (c) => readable(c.correctFace >= 0 ? c.correctFace : TONNEN_FACE));
 
 // ------------------------------------------------------------
