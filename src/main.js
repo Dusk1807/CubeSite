@@ -727,6 +727,7 @@ function renderNet() {
 // Ansicht umschalten
 // ------------------------------------------------------------
 let view = 'plan';
+document.getElementById('version').textContent = 'v' + __APP_VERSION__;
 const gizmo = createGizmo(document.getElementById('gizmo'), (name) => setCamPreset(name));
 let helpShown = false;
 function setView(v) {

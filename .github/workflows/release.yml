@@ -1,0 +1,36 @@
+name: Versionen und Releases
+
+# Legt für jede Version aus public/versionen/versionen.json einen Git-Tag und ein
+# GitHub-Release an (falls noch nicht vorhanden) und hängt die Sicherung als Datei an.
+on:
+  push:
+    branches: [main]
+    paths: [public/versionen/versionen.json]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Fehlende Releases anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          jq -c '.[]' public/versionen/versionen.json | while read -r e; do
+            v=$(jq -r .version <<<"$e")
+            c=$(jq -r '.commit // empty' <<<"$e"); [ -z "$c" ] && c="$GITHUB_SHA"
+            if gh release view "v$v" >/dev/null 2>&1; then echo "v$v gibt es schon"; continue; fi
+            titel=$(jq -r .titel <<<"$e")
+            notizen=$(jq -r .notizen <<<"$e")
+            body=$(printf '%s\n\nSicherung online: https://dusk1807.github.io/CubeSite/versionen/v%s/\n\nDie angehängten HTML-Dateien laufen auch offline (herunterladen und doppelklicken).' "$notizen" "$v")
+            files=()
+            d="public/versionen/v$v"
+            if [ -f "$d/index.html" ]; then cp "$d/index.html" "$RUNNER_TEMP/muell-wuerfel-v$v.html"; files+=("$RUNNER_TEMP/muell-wuerfel-v$v.html"); fi
+            if [ -f "$d/demo/index.html" ]; then cp "$d/demo/index.html" "$RUNNER_TEMP/muell-wuerfel-v$v-demo.html"; files+=("$RUNNER_TEMP/muell-wuerfel-v$v-demo.html"); fi
+            gh release create "v$v" --target "$c" --title "v$v – $titel" --notes "$body" "${files[@]}"
+            echo "v$v angelegt"
+          done

@@ -1,0 +1,58 @@
+[
+  {
+    "version": "1.0.0",
+    "datum": "2026-12-15",
+    "titel": "Erste Version",
+    "notizen": "3D-Modell mit 3×3-Würfeln in der Holzfassung, Würfel herausnehmen, drehen und tauschen, Tonnen- und Müll-Motive, LEDs vorne und links.",
+    "commit": "e24b6372593f8dca3a761fac6d6ca666eb8f555a"
+  },
+  {
+    "version": "1.0.1",
+    "datum": "2026-12-15",
+    "titel": "Veröffentlichung über GitHub Pages",
+    "notizen": "Automatischer Build und Veröffentlichung, Website unverändert.",
+    "commit": "1ba43e3549e45d18e0d4eda982066eb8f68a1901"
+  },
+  {
+    "version": "1.1.0",
+    "datum": "2026-12-15",
+    "titel": "Planungsansicht",
+    "notizen": "Umschaltleiste Planung/Demo, Skizzenansicht mit Würfel-Tabelle und Abwicklung, LEDs auf allen vier Seiten.",
+    "commit": "3e9d9484ea95a9a4902edc17e5881b19b9d1a093"
+  },
+  {
+    "version": "1.2.0",
+    "datum": "2026-12-15",
+    "titel": "Navigationswürfel und LED-Einstellungen",
+    "notizen": "Navigationswürfel mit X/Y/Z, Blick von unten, einfache Würfel, LED-Anzahl, -Farbe und -Animation.",
+    "commit": "06c7541503b5cc6728c04d6a1fb5a9797435ca5b"
+  },
+  {
+    "version": "1.3.0",
+    "datum": "2026-12-15",
+    "titel": "Eigene Demo-Seite",
+    "notizen": "Demo unter /demo/, durchsichtige Bodenplatte mit Sensoren, Röntgen-Würfel.",
+    "commit": "e21e44806699a6a8bb42f2db2054b0693320bfba"
+  },
+  {
+    "version": "1.3.1",
+    "datum": "2026-12-15",
+    "titel": "Würfel durchsichtig",
+    "notizen": "Planung: Würfel standardmäßig durchsichtig, Demo immer in Holzoptik.",
+    "commit": "3061e5940f09b2cb4b95a600863e50a11803bfcf"
+  },
+  {
+    "version": "1.4.0",
+    "datum": "2026-12-15",
+    "titel": "Besucherzähler",
+    "notizen": "GoatCounter-Statistik für die veröffentlichte Website.",
+    "commit": "d648d705c3069bb487c943bc66309277e457d6dc"
+  },
+  {
+    "version": "1.4.1",
+    "datum": "2026-12-15",
+    "titel": "Workflow auf Node 24",
+    "notizen": "Nur der Veröffentlichungs-Ablauf wurde aktualisiert, Website unverändert.",
+    "commit": "053186ae289009aa66e76a1fe804d44e4b443cb4"
+  }
+]

@@ -1,5 +1,8 @@
 import { defineConfig } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
+import { readFileSync } from 'node:fs';
+
+const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
 
 // Erzeugt zusätzlich demo/index.html: dieselbe Seite, aber fest in der
 // kindgerechten Demo-Ansicht ohne Umschaltleiste.
@@ -34,6 +37,9 @@ export default defineConfig(({ mode }) => {
   const single = mode === 'single';
   return {
     base: './',
+    // Sicherungen in public/versionen/ nur in die Website übernehmen, nicht in die Einzeldateien
+    publicDir: single ? false : 'public',
+    define: { __APP_VERSION__: JSON.stringify(process.env.npm_package_version || pkg.version) },
     plugins: [...(single ? [viteSingleFile()] : [counter]), demoPage(single)],
     build: { outDir: single ? 'dist-single' : 'dist' },
   };
