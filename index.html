@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Müll-Würfel – Sortier-Spiel</title>
   <meta name="claude:search" content="Interaktives 3D-Modell eines Holzwürfel-Spiels zur Mülltrennung für Kinder. Neun Würfel liegen in einer 3×3-Holzfassung; man nimmt sie heraus, dreht sie und legt den Müll nach oben, der zur abgebildeten Tonne passt. Liegen alle richtig, leuchten die LEDs der Fassung." />
+  <link rel="icon" href="/src/brand/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body data-view="plan">
@@ -112,8 +113,11 @@
 
   <header class="topbar demo-only demo-ui">
     <div class="title">
-      <h1>Müll-Würfel</h1>
-      <p data-i18n="subtitle">Welcher Müll gehört in welche Tonne?</p>
+      <img class="brandlogo" src="/src/brand/aha-logo.svg" alt="aha – Zweckverband Abfallwirtschaft Region Hannover" />
+      <div>
+        <h1>Müll-Würfel</h1>
+        <p data-i18n="subtitle">Welcher Müll gehört in welche Tonne?</p>
+      </div>
     </div>
     <nav class="actions">
       <select id="lang" class="lang" data-setting="sprache" title="Sprache / Language"></select>
@@ -179,6 +183,15 @@
       <button id="btn-start" class="primary big" data-i18n="start">Los geht's!</button>
     </div>
   </div>
+
+  <footer class="sitefoot">
+    <img class="footlogo" src="/src/brand/aha-logo-footer.svg" alt="aha – einfach. alles. sauber." />
+    <span class="footnote">Ein Projekt von aha – Zweckverband Abfallwirtschaft Region Hannover</span>
+    <nav class="footlinks" aria-label="Rechtliches">
+      <a href="https://www.aha-region.de/impressum" target="_blank" rel="noopener noreferrer">Impressum</a>
+      <a href="https://www.aha-region.de/impressum/datenschutz" target="_blank" rel="noopener noreferrer">Datenschutz</a>
+    </nav>
+  </footer>
 
   <div id="loading" class="loading">Lade…</div>
 

@@ -31,6 +31,13 @@ Es gibt zwei Seiten:
 
 Die LEDs sitzen auf allen vier Seiten (je 3): links/rechts stehen für die Reihen, vorne/hinten für die Spalten.
 
+## Erscheinungsbild und Impressum
+
+- Die Demo nutzt das Erscheinungsbild von aha (Logo, Grün `#045041`, Orange `#e84e0f`, Hellgrün `#c5d984`),
+  Logos und Favicon liegen in [`src/brand/`](src/brand/).
+- Unten auf beiden Seiten eine Fußleiste mit Links zu Impressum und Datenschutz von aha
+  (https://www.aha-region.de/impressum); in der Planung weiß und schmal.
+
 ## Bedienung
 
 - **Würfel anklicken**: Würfel wird herausgenommen

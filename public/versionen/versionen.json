@@ -72,5 +72,11 @@
     "datum": "2026-12-15",
     "titel": "Umschalter „Demo“",
     "notizen": "Der Umschalter oben heißt jetzt nur noch „Demo“."
+  },
+  {
+    "version": "2.1.0",
+    "datum": "2026-12-15",
+    "titel": "aha-Design und Impressum",
+    "notizen": "Demo im Erscheinungsbild von aha (Logo, Farben, Schrift); Fußleiste mit Impressum und Datenschutz auf beiden Seiten, in der Planung weiß und schmal."
   }
 ]
