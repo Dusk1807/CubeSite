@@ -5,7 +5,7 @@ name: Versionen und Releases
 on:
   push:
     branches: [main]
-    paths: [public/versionen/versionen.json]
+    paths: [public/versionen/versionen.json, .github/workflows/release.yml]
   workflow_dispatch:
 
 permissions:
@@ -34,10 +34,13 @@ jobs:
             d="public/versionen/v$v"
             if [ -f "$d/index.html" ]; then cp "$d/index.html" "$RUNNER_TEMP/muell-wuerfel-v$v.html"; files+=("$RUNNER_TEMP/muell-wuerfel-v$v.html"); fi
             if [ -f "$d/demo/index.html" ]; then cp "$d/demo/index.html" "$RUNNER_TEMP/muell-wuerfel-v$v-demo.html"; files+=("$RUNNER_TEMP/muell-wuerfel-v$v-demo.html"); fi
-            if gh release create "v$v" --target "$c" --title "v$v – $titel" --notes "$body" "${files[@]}"; then
+            if gh release create "v$v" --latest=false --target "$c" --title "v$v – $titel" --notes "$body" "${files[@]}"; then
               echo "v$v angelegt"
             else
               echo "::warning::v$v konnte nicht angelegt werden (fehlt das Secret RELEASE_TOKEN?)"; fehler=1
             fi
           done < <(jq -c '.[]' public/versionen/versionen.json)
+          # die höchste Versionsnummer als "Latest" markieren (nicht die zuletzt angelegte)
+          neu=$(jq -r 'max_by(.version | split(".") | map(tonumber)) | .version' public/versionen/versionen.json)
+          gh release edit "v$neu" --latest && echo "v$neu ist jetzt Latest" || fehler=1
           exit $fehler
