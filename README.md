@@ -12,6 +12,9 @@ Liegt bei allen Würfeln der richtige Müll oben („Magnet auf dem Sensor“), 
 - **Planung** (Start): Skizzen-/Bauplan-Ansicht ohne Tisch, mit Fachbezeichnungen (A–C, 1–3),
   Kamera-Voreinstellungen (Perspektive, Draufsicht, Vorne, Seite), Würfel-Tabelle,
   Abwicklung jedes Würfels und Markierung der Magnet-Seite (roter Ring).
+  Navigationswürfel unten rechts (X/Y/Z, Klick auf eine Fläche springt in diese Ansicht), Blick von unten
+  auf die Sensoren, Würfel wahlweise in Holzoptik oder als einfache Würfel, LEDs mit einstellbarer
+  Anzahl pro Seite, Farbe und Animation (Dauerlicht, Pulsieren, Blinken, Lauflicht, Regenbogen).
 - **Demo (kindgerecht)**: das Spiel mit Holzoptik, großen Buttons, Klängen und Konfetti.
 
 Die LEDs sitzen auf allen vier Seiten (je 3): links/rechts stehen für die Reihen, vorne/hinten für die Spalten.

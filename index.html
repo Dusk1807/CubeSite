@@ -24,8 +24,9 @@
       <div class="seg wide">
         <button data-cam="persp">Perspektive</button>
         <button data-cam="top">Draufsicht</button>
+        <button data-cam="bottom">Unten</button>
         <button data-cam="front">Vorne</button>
-        <button data-cam="side">Seite</button>
+        <button data-cam="right">Seite</button>
       </div>
     </section>
     <section>
@@ -50,17 +51,41 @@
       <p class="note"><i class="mag"></i> Magnet sitzt gegenüber der richtigen Seite – liegt die richtige Seite oben, liegt der Magnet auf dem Sensor.</p>
     </section>
     <section>
-      <h4>Einstellungen</h4>
+      <h4>LEDs</h4>
+      <label>Anzahl pro Seite: <b data-show="ledProSeite"></b>
+        <input type="range" min="1" max="8" step="1" data-setting="ledProSeite" />
+      </label>
+      <label class="check">Farbe <input type="color" data-setting="ledFarbe" /></label>
+      <label>Animation
+        <select data-setting="ledAnimation">
+          <option value="an">Dauerlicht</option>
+          <option value="pulsieren">Pulsieren</option>
+          <option value="blinken">Blinken</option>
+          <option value="lauflicht">Lauflicht (rundherum)</option>
+          <option value="regenbogen">Regenbogen</option>
+        </select>
+      </label>
       <label>LEDs leuchten
         <select data-setting="ledModus">
           <option value="alle">wenn alle 9 richtig sind</option>
           <option value="reihen">pro richtiger Reihe / Spalte</option>
         </select>
       </label>
+    </section>
+    <section>
+      <h4>Darstellung</h4>
+      <label>Würfel
+        <select data-setting="wuerfelStil">
+          <option value="holz">Holzoptik</option>
+          <option value="einfach">Einfache Würfel</option>
+        </select>
+      </label>
       <label class="check"><input type="checkbox" data-setting="beschriftung" /> Namen unter den Bildern</label>
       <label class="check"><input type="checkbox" data-setting="toene" /> Töne</label>
     </section>
   </aside>
+
+  <div id="gizmo" class="gizmo" title="Auf eine Fläche klicken, um in diese Ansicht zu springen"></div>
 
   <header class="topbar demo-only">
     <div class="title">

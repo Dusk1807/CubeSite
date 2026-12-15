@@ -3,8 +3,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { TONNEN, MUELL, WUERFEL, EINSTELLUNGEN } from './config.js';
-import { faceTexture, faceCanvas, woodTexture, preloadImages, setLabels } from './textures.js';
+import { faceTexture, faceCanvas, woodTexture, preloadImages, setLabels, setFaceStyle } from './textures.js';
 import { Sound } from './sound.js';
+import { createGizmo } from './gizmo.js';
 
 // ------------------------------------------------------------
 // Einstellungen (werden im Browser gespeichert)
@@ -171,12 +172,20 @@ for (let i = 0; i < 3; i++) {
 
 // Sensoren (sichtbar, wenn ein Fach leer ist) und Markierung zum Ablegen
 const slotPlanes = [];
+const underSensors = [];
 for (let s = 0; s < 9; s++) {
   const p = slotPos(s);
   const sensor = new THREE.Mesh(new THREE.CircleGeometry(0.1, 32), new THREE.MeshStandardMaterial({ color: '#8a8f94', metalness: 0.6, roughness: 0.4 }));
   sensor.rotation.x = -Math.PI / 2;
   sensor.position.set(p.x, TRAY_TOP + 0.002, p.z);
   scene.add(sensor);
+  // Sensor unter der Bodenplatte (von unten sichtbar, nur Planung)
+  const under = new THREE.Mesh(new THREE.RingGeometry(0.08, 0.14, 32), new THREE.MeshBasicMaterial({ color: '#2f5d8c', side: THREE.DoubleSide }));
+  under.rotation.x = Math.PI / 2;
+  under.position.set(p.x, -0.102, p.z);
+  under.visible = false;
+  scene.add(under);
+  underSensors.push(under);
   const plane = new THREE.Mesh(
     new THREE.PlaneGeometry(1.06, 1.06),
     new THREE.MeshBasicMaterial({ color: '#43c463', transparent: true, opacity: 0, depthWrite: false }),
@@ -207,36 +216,52 @@ function glowTexture() {
 }
 const glowTex = glowTexture();
 const leds = [];
-function addLed(x, z, kind, idx) {
-  const color = new THREE.Color(settings.ledFarbe);
-  const holder = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.02, 24), new THREE.MeshStandardMaterial({ color: '#b9b9b9', metalness: 0.5, roughness: 0.4 }));
+const ledGroup = new THREE.Group();
+scene.add(ledGroup);
+const holderGeo = new THREE.CylinderGeometry(0.075, 0.075, 0.02, 24);
+const holderMat = new THREE.MeshStandardMaterial({ color: '#b9b9b9', metalness: 0.5, roughness: 0.4 });
+const bulbGeo = new THREE.SphereGeometry(0.055, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2);
+function addLed(x, z, kind, idx, perim) {
+  const holder = new THREE.Mesh(holderGeo, holderMat);
   holder.position.set(x, 0.01, z);
-  scene.add(holder);
-  const bulbMat = new THREE.MeshStandardMaterial({ color: '#6b5a48', emissive: color, emissiveIntensity: 0, roughness: 0.3 });
-  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.055, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), bulbMat);
+  ledGroup.add(holder);
+  const bulbMat = new THREE.MeshStandardMaterial({ color: '#6b5a48', emissive: '#ffffff', emissiveIntensity: 0, roughness: 0.3 });
+  const bulb = new THREE.Mesh(bulbGeo, bulbMat);
   bulb.position.set(x, 0.02, z);
-  scene.add(bulb);
+  ledGroup.add(bulb);
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: glowTex, color, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0,
+    map: glowTex, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0,
   }));
   sprite.position.set(x, 0.07, z);
   sprite.scale.setScalar(0.75);
-  scene.add(sprite);
-  leds.push({ kind, idx, bulbMat, sprite, level: 0, target: 0 });
+  ledGroup.add(sprite);
+  leds.push({ kind, idx, perim, bulbMat, sprite, level: 0, target: 0 });
 }
+// LEDs gleichmäßig auf alle vier Seiten verteilen.
+// links/rechts gehören zu den Reihen, vorne/hinten zu den Spalten (für den Modus "pro Reihe/Spalte").
 const LED_D = 2.08;
-for (let i = 0; i < 3; i++) {
-  const o = (i - 1) * PITCH;
-  addLed(-LED_D, o, 'reihe', i);
-  addLed(LED_D, o, 'reihe', i);
-  addLed(o, LED_D, 'spalte', i);
-  addLed(o, -LED_D, 'spalte', i);
+function buildLeds() {
+  for (const o of [...ledGroup.children]) { ledGroup.remove(o); o.material?.dispose?.(); }
+  leds.length = 0;
+  const n = Math.max(1, Math.min(8, settings.ledProSeite | 0));
+  const L = PITCH * 3;
+  const pos = (j) => ((j + 0.5) / n) * L - L / 2;          // von links/hinten nach rechts/vorne
+  const third = (v) => Math.min(2, Math.max(0, Math.floor((v + L / 2) / PITCH)));
+  let p = 0;
+  // im Uhrzeigersinn (von oben gesehen), damit das Lauflicht rundherum läuft
+  for (let j = 0; j < n; j++) addLed(pos(j), -LED_D, 'spalte', third(pos(j)), p++);          // hinten
+  for (let j = 0; j < n; j++) addLed(LED_D, pos(j), 'reihe', third(pos(j)), p++);            // rechts
+  for (let j = n - 1; j >= 0; j--) addLed(pos(j), LED_D, 'spalte', third(pos(j)), p++);      // vorne
+  for (let j = n - 1; j >= 0; j--) addLed(-LED_D, pos(j), 'reihe', third(pos(j)), p++);      // links
 }
+buildLeds();
 
 // ------------------------------------------------------------
 // Würfel
 // ------------------------------------------------------------
-const cubeGeo = new RoundedBoxGeometry(1, 1, 1, 4, 0.05);
+const cubeGeoRound = new RoundedBoxGeometry(1, 1, 1, 4, 0.05);
+const cubeGeoPlain = new THREE.BoxGeometry(1, 1, 1);
+const cubeGeo = settings.wuerfelStil === 'einfach' ? cubeGeoPlain : cubeGeoRound;
 const cubes = [];
 const slots = new Array(9).fill(null);
 const magnets = [];
@@ -321,19 +346,24 @@ function fitCamera() {
 }
 fitCamera();
 
-// Kamera-Voreinstellungen der Planungsansicht
-let camGoal = null;
+// Kamera-Voreinstellungen (Planung) – Richtung vom Modell zur Kamera
+let camGoal = null;   // { dir, dist }
 const CAM_PRESETS = {
   persp: new THREE.Vector3(0, 7.0, 6.2),
-  top: new THREE.Vector3(0, 10, 0.01),
-  front: new THREE.Vector3(0, 1.3, 9.5),
-  side: new THREE.Vector3(9.5, 1.3, 0),
+  top: new THREE.Vector3(0, 1, 0.001),
+  bottom: new THREE.Vector3(0, -1, 0.001),
+  front: new THREE.Vector3(0, 0, 1),
+  back: new THREE.Vector3(0, 0, -1),
+  right: new THREE.Vector3(1, 0, 0),
+  left: new THREE.Vector3(-1, 0, 0),
 };
-function setCamPreset(name) {
-  controls.target.set(0, name === 'persp' ? 0.2 : 0.3, name === 'persp' ? 0.25 : 0);
+function camDistance() {
   const aspect = app.clientWidth / app.clientHeight;
-  const dist = Math.min(15, aspect < 0.85 ? 9.4 * Math.pow(0.85 / aspect, 0.85) : 9.4);
-  camGoal = CAM_PRESETS[name].clone().normalize().multiplyScalar(dist).add(controls.target);
+  return Math.min(15, aspect < 0.85 ? 9.4 * Math.pow(0.85 / aspect, 0.85) : 9.4);
+}
+function setCamPreset(name) {
+  if (name === 'persp') controls.target.set(0, 0.2, 0.25); else controls.target.set(0, 0.3, 0);
+  camGoal = { dir: CAM_PRESETS[name].clone().normalize(), dist: camDistance() };
   document.querySelectorAll('[data-cam]').forEach((b) => b.classList.toggle('on', b.dataset.cam === name));
 }
 controls.addEventListener('start', () => {
@@ -579,6 +609,14 @@ document.querySelectorAll('[data-view]').forEach((b) => (b.onclick = () => setVi
 // Einstellungen: gleiche Felder gibt es in beiden Ansichten – alle synchron halten
 const applySetting = {
   ledModus: () => evaluate(),
+  ledProSeite: () => { buildLeds(); evaluate(); },
+  ledFarbe: () => ledColor.set(settings.ledFarbe),
+  ledAnimation: () => {},
+  wuerfelStil: () => {
+    const geo = settings.wuerfelStil === 'einfach' ? cubeGeoPlain : cubeGeoRound;
+    cubes.forEach((c) => (c.mesh.geometry = geo));
+    setFaceStyle(settings.wuerfelStil).then(renderNet);
+  },
   beschriftung: () => setLabels(settings.beschriftung).then(renderNet),
   zaehler: () => evaluate(),
   toene: () => Sound.setEnabled(settings.toene),
@@ -588,11 +626,12 @@ function syncInputs() {
     const v = settings[el.dataset.setting];
     if (el.type === 'checkbox') el.checked = v; else el.value = v;
   });
+  document.querySelectorAll('[data-show]').forEach((el) => (el.textContent = settings[el.dataset.show]));
 }
 document.querySelectorAll('[data-setting]').forEach((el) => {
-  el.onchange = () => {
+  el.oninput = el.onchange = () => {
     const key = el.dataset.setting;
-    settings[key] = el.type === 'checkbox' ? el.checked : el.value;
+    settings[key] = el.type === 'checkbox' ? el.checked : el.type === 'range' || el.type === 'number' ? +el.value : el.value;
     saveSettings();
     syncInputs();
     applySetting[key]();
@@ -662,6 +701,7 @@ function renderNet() {
 // Ansicht umschalten
 // ------------------------------------------------------------
 let view = 'plan';
+const gizmo = createGizmo(document.getElementById('gizmo'), (name) => setCamPreset(name));
 let helpShown = false;
 function setView(v) {
   view = v;
@@ -675,7 +715,8 @@ function setView(v) {
   sketchLines.forEach((l) => (l.visible = plan));
   magnets.forEach((m) => (m.visible = plan));
   planLabels.forEach((l) => (l.visible = plan));
-  controls.maxPolarAngle = plan ? 1.5 : 1.32;
+  underSensors.forEach((u) => (u.visible = plan));
+  controls.maxPolarAngle = plan ? Math.PI : 1.32;   // in der Planung auch von unten
   if (!plan) {
     ui.settings.classList.add('hidden');
     if (!helpShown) { ui.help.classList.remove('hidden'); helpShown = true; }
@@ -709,6 +750,8 @@ appObserver.observe(app);
 // ------------------------------------------------------------
 // Animation
 // ------------------------------------------------------------
+const ledColor = new THREE.Color(settings.ledFarbe);
+const _rainbow = new THREE.Color();
 const timer = new THREE.Timer();
 timer.connect(document);
 const _hold = new THREE.Vector3();
@@ -728,8 +771,19 @@ function animate() {
   const t = timer.getElapsed();
   const k = 1 - Math.exp(-dt * 11);
   if (camGoal) {
-    camera.position.lerp(camGoal, k * 0.8);
-    if (camera.position.distanceTo(camGoal) < 0.01) camGoal = null;
+    // auf einer Kugel um das Modell fahren (nicht quer hindurch)
+    const off = camera.position.clone().sub(controls.target);
+    let d = off.length();
+    const dir = off.normalize();
+    if (dir.dot(camGoal.dir) < -0.95) {
+      const side = new THREE.Vector3(0, 1, 0).cross(dir);
+      if (side.lengthSq() < 0.01) side.set(0, 0, 1);
+      dir.addScaledVector(side.normalize(), 0.4).normalize();
+    }
+    dir.lerp(camGoal.dir, Math.min(1, k * 0.9)).normalize();
+    d += (camGoal.dist - d) * k;
+    camera.position.copy(controls.target).addScaledVector(dir, d);
+    if (dir.dot(camGoal.dir) > 0.99999 && Math.abs(d - camGoal.dist) < 0.01) camGoal = null;
   }
   controls.update();
 
@@ -763,16 +817,33 @@ function animate() {
     p.position.y = TRAY_TOP + 0.004 + (slots[p.userData.slot] ? 1.03 : 0); // über belegten Würfeln anzeigen
   });
 
+  const N = leds.length;
   for (const led of leds) {
     led.level += (led.target - led.level) * Math.min(1, dt * 8);
-    const pulse = solved ? 0.85 + 0.15 * Math.sin(t * 5 + led.idx) : 1;
-    const l = led.level * pulse;
+    let pattern = 1;
+    let color = ledColor;
+    switch (settings.ledAnimation) {
+      case 'pulsieren': pattern = 0.55 + 0.45 * Math.sin(t * 4); break;
+      case 'blinken': pattern = Math.sin(t * 7) > 0 ? 1 : 0.08; break;
+      case 'lauflicht': {
+        const dist = (((t * 10 - led.perim) % N) + N) % N;
+        pattern = dist < 4 ? 1 - dist * 0.2 : 0.12;
+        break;
+      }
+      case 'regenbogen':
+        color = _rainbow.setHSL((led.perim / N + t * 0.25) % 1, 1, 0.55);
+        break;
+    }
+    led.bulbMat.emissive.copy(color);
+    led.sprite.material.color.copy(color);
+    const l = led.level * pattern;
     led.bulbMat.emissiveIntensity = l * 3;
     led.sprite.material.opacity = view === 'plan' ? 0 : l;
   }
 
   renderer.render(scene, camera);
   labelRenderer.render(scene, camera);
+  if (view === 'plan') gizmo.render(camera, controls.target);
   requestAnimationFrame(animate);
 }
 
@@ -780,6 +851,7 @@ function animate() {
 // Start
 // ------------------------------------------------------------
 preloadImages().then(async () => {
+  await setFaceStyle(settings.wuerfelStil);
   await setLabels(settings.beschriftung);
   $('loading').remove();
   setView('plan');

@@ -64,7 +64,11 @@ export const EINSTELLUNGEN = {
   // 'alle'   = alle LEDs leuchten erst, wenn ALLE 9 Würfel richtig liegen
   // 'reihen' = jede LED steht für eine Reihe (links) bzw. Spalte (vorne)
   ledModus: 'alle',
+  ledProSeite: 3,        // Anzahl LEDs pro Seite (1–8)
   ledFarbe: '#ffcf40',
+  // 'an' | 'pulsieren' | 'blinken' | 'lauflicht' | 'regenbogen'
+  ledAnimation: 'an',
+  wuerfelStil: 'holz',   // 'holz' oder 'einfach'
   beschriftung: true,   // Namen unter den Motiven anzeigen
   zaehler: false,       // "x von 9 richtig" anzeigen
   toene: true,          // Klänge bei Aktionen / Erfolg

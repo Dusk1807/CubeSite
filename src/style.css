@@ -224,3 +224,11 @@ body[data-view="plan"] .hold-info { font-size: 14px; }
   body[data-view="plan"] .holdbar { left: 50%; }
   .viewbar .brand { display: none; }
 }
+
+/* Navigationswürfel */
+.gizmo { position: fixed; right: 12px; bottom: 12px; width: 150px; height: 150px; z-index: 5; }
+.gizmo canvas { display: block; }
+body[data-view="demo"] .gizmo { display: none; }
+.planpanel .seg.wide button { font-size: 12px; }
+.planpanel input[type="range"] { display: block; width: 100%; margin-top: 4px; }
+.planpanel input[type="color"] { width: 44px; height: 26px; padding: 0; border: 1px solid #b8c4d2; border-radius: 4px; background: none; }

@@ -103,7 +103,15 @@ function fitText(g, text, maxW, size) {
 async function drawFace(canvas, kind, id, label) {
   const g = canvas.getContext('2d');
   g.clearRect(0, 0, SIZE, SIZE);
-  g.drawImage(faceBg, 0, 0);
+  if (faceStyle === 'einfach') {
+    g.fillStyle = '#ffffff';
+    g.fillRect(0, 0, SIZE, SIZE);
+    g.lineWidth = 6;
+    g.strokeStyle = '#c3ccd6';
+    g.strokeRect(3, 3, SIZE - 6, SIZE - 6);
+  } else {
+    g.drawImage(faceBg, 0, 0);
+  }
   const img = await loadSvg(kind + ':' + id);
 
   if (kind === 'tonne') {
@@ -145,6 +153,7 @@ function darker(hex) {
 }
 
 let labelsOn = true;
+let faceStyle = 'holz';
 
 export function faceTexture(kind, id, renderer) {
   const key = kind + ':' + id;
@@ -157,6 +166,12 @@ export function faceTexture(kind, id, renderer) {
   faceCache.set(key, { canvas, texture, kind, id });
   drawFace(canvas, kind, id, labelsOn).then(() => (texture.needsUpdate = true));
   return texture;
+}
+
+// 'holz' = Holzmaserung, 'einfach' = weiße Fläche mit Rahmen
+export async function setFaceStyle(st) {
+  faceStyle = st;
+  return setLabels(labelsOn);
 }
 
 export async function setLabels(on) {
