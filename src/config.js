@@ -69,7 +69,7 @@ export const EINSTELLUNGEN = {
   // 'an' | 'pulsieren' | 'blinken' | 'lauflicht' | 'regenbogen'
   ledAnimation: 'an',
   wuerfelStil: 'holz',   // 'holz' oder 'einfach'
-  roentgen: false,       // Planung: Würfel durchsichtig darstellen
+  durchsichtig: true,    // Planung: Würfel durchsichtig darstellen (Demo immer Holz)
   beschriftung: true,   // Namen unter den Motiven anzeigen
   zaehler: false,       // "x von 9 richtig" anzeigen
   toene: true,          // Klänge bei Aktionen / Erfolg

@@ -274,9 +274,19 @@ const slots = new Array(9).fill(null);
 const magnets = [];
 const magnetMat = new THREE.MeshBasicMaterial({ color: '#d33c3c', side: THREE.DoubleSide });
 const cubeMats = [];
+// Würfelstil: in der Demo immer Holzoptik, in der Planung wie eingestellt
+let currentStyle = null;
+function applyCubeStyle() {
+  const st = view === 'demo' ? 'holz' : settings.wuerfelStil;
+  if (st === currentStyle) return;
+  currentStyle = st;
+  const geo = st === 'einfach' ? cubeGeoPlain : cubeGeoRound;
+  cubes.forEach((c) => (c.mesh.geometry = geo));
+  setFaceStyle(st).then(() => renderNet());
+}
 // Röntgen-Ansicht: Würfel durchsichtig, damit Magnete und Sensoren sichtbar werden
 function applyXray() {
-  const on = view === 'plan' && settings.roentgen;
+  const on = view === 'plan' && settings.durchsichtig;
   for (const m of cubeMats) {
     m.transparent = on;
     m.opacity = on ? 0.28 : 1;
@@ -631,12 +641,8 @@ const applySetting = {
   ledProSeite: () => { buildLeds(); evaluate(); },
   ledFarbe: () => ledColor.set(settings.ledFarbe),
   ledAnimation: () => {},
-  roentgen: () => applyXray(),
-  wuerfelStil: () => {
-    const geo = settings.wuerfelStil === 'einfach' ? cubeGeoPlain : cubeGeoRound;
-    cubes.forEach((c) => (c.mesh.geometry = geo));
-    setFaceStyle(settings.wuerfelStil).then(renderNet);
-  },
+  durchsichtig: () => applyXray(),
+  wuerfelStil: () => applyCubeStyle(),
   beschriftung: () => setLabels(settings.beschriftung).then(renderNet),
   zaehler: () => evaluate(),
   toene: () => Sound.setEnabled(settings.toene),
@@ -737,6 +743,7 @@ function setView(v) {
   planLabels.forEach((l) => (l.visible = plan));
   underSensors.forEach((u) => (u.visible = plan));
   applyXray();
+  applyCubeStyle();
   controls.maxPolarAngle = plan ? Math.PI : 1.32;   // in der Planung auch von unten
   if (!plan) {
     ui.settings.classList.add('hidden');
@@ -872,7 +879,6 @@ function animate() {
 // Start
 // ------------------------------------------------------------
 preloadImages().then(async () => {
-  await setFaceStyle(settings.wuerfelStil);
   await setLabels(settings.beschriftung);
   $('loading').remove();
   setView(document.body.dataset.locked ? 'demo' : 'plan');
