@@ -7,36 +7,88 @@
   <meta name="claude:search" content="Interaktives 3D-Modell eines Holzwürfel-Spiels zur Mülltrennung für Kinder. Neun Würfel liegen in einer 3×3-Holzfassung; man nimmt sie heraus, dreht sie und legt den Müll nach oben, der zur abgebildeten Tonne passt. Liegen alle richtig, leuchten die LEDs der Fassung." />
   <link rel="stylesheet" href="/src/style.css" />
 </head>
-<body>
+<body data-view="plan">
+  <div class="viewbar">
+    <span class="brand">Müll-Würfel</span>
+    <div class="seg" role="tablist">
+      <button data-view="plan" class="on">Planung</button>
+      <button data-view="demo">Demo (kindgerecht)</button>
+    </div>
+  </div>
+
   <div id="app"></div>
 
-  <header class="topbar">
+  <aside class="planpanel">
+    <section>
+      <h4>Kamera</h4>
+      <div class="seg wide">
+        <button data-cam="persp">Perspektive</button>
+        <button data-cam="top">Draufsicht</button>
+        <button data-cam="front">Vorne</button>
+        <button data-cam="side">Seite</button>
+      </div>
+    </section>
+    <section>
+      <h4>Zustand</h4>
+      <div class="row">
+        <button data-action="reset">Tonnen nach oben</button>
+        <button data-action="shuffle">Mischen</button>
+        <button data-action="solve">Lösung</button>
+      </div>
+      <p id="plan-status" class="status"></p>
+    </section>
+    <section>
+      <h4>Würfel</h4>
+      <table class="cubes">
+        <thead><tr><th>#</th><th>Fach</th><th>Tonne</th><th>Richtiger Müll</th><th>Oben</th><th></th></tr></thead>
+        <tbody id="cube-table"></tbody>
+      </table>
+    </section>
+    <section>
+      <h4>Abwicklung <span id="net-title"></span></h4>
+      <div id="net" class="net"></div>
+      <p class="note"><i class="mag"></i> Magnet sitzt gegenüber der richtigen Seite – liegt die richtige Seite oben, liegt der Magnet auf dem Sensor.</p>
+    </section>
+    <section>
+      <h4>Einstellungen</h4>
+      <label>LEDs leuchten
+        <select data-setting="ledModus">
+          <option value="alle">wenn alle 9 richtig sind</option>
+          <option value="reihen">pro richtiger Reihe / Spalte</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" data-setting="beschriftung" /> Namen unter den Bildern</label>
+      <label class="check"><input type="checkbox" data-setting="toene" /> Töne</label>
+    </section>
+  </aside>
+
+  <header class="topbar demo-only">
     <div class="title">
       <h1>Müll-Würfel</h1>
       <p>Welcher Müll gehört in welche Tonne?</p>
     </div>
     <nav class="actions">
-      <button id="btn-mischen" title="Würfel durcheinander bringen">🔀 Mischen</button>
-      <button id="btn-reset" title="Alle Tonnen nach oben">↺ Neu</button>
-      <button id="btn-loesung" title="Lösung zeigen">💡 Lösung</button>
+      <button data-action="shuffle" title="Würfel durcheinander bringen">🔀 Mischen</button>
+      <button data-action="reset" title="Alle Tonnen nach oben">↺ Neu</button>
+      <button data-action="solve" title="Lösung zeigen">💡 Lösung</button>
       <button id="btn-settings" class="icon" title="Einstellungen">⚙</button>
       <button id="btn-help" class="icon" title="Anleitung">?</button>
     </nav>
   </header>
 
-  <div id="counter" class="counter hidden"></div>
+  <div id="counter" class="counter demo-only hidden"></div>
 
   <div id="settings" class="panel settings hidden">
     <h3>Einstellungen</h3>
     <label>LEDs leuchten
-      <select id="set-led">
+      <select data-setting="ledModus">
         <option value="alle">wenn alle 9 richtig sind</option>
         <option value="reihen">pro richtiger Reihe / Spalte</option>
       </select>
     </label>
-    <label class="check"><input type="checkbox" id="set-labels" /> Namen unter den Bildern</label>
-    <label class="check"><input type="checkbox" id="set-counter" /> Zähler „x von 9 richtig“</label>
-    <label class="check"><input type="checkbox" id="set-sound" /> Töne</label>
+    <label class="check"><input type="checkbox" data-setting="beschriftung" /> Namen unter den Bildern</label>
+    <label class="check"><input type="checkbox" data-setting="zaehler" /> Zähler „x von 9 richtig“</label>
+    <label class="check"><input type="checkbox" data-setting="toene" /> Töne</label>
   </div>
 
   <div id="hold" class="holdbar hidden">
@@ -53,13 +105,13 @@
     <div class="hold-hint">Würfel mit der Maus/dem Finger drehen · Auf ein anderes Fach klicken zum Tauschen</div>
   </div>
 
-  <div id="hint" class="hint">Klicke auf einen Würfel, um ihn herauszunehmen · Ziehen dreht das Modell · Mausrad/zwei Finger zoomt</div>
+  <div id="hint" class="hint demo-only">Klicke auf einen Würfel, um ihn herauszunehmen · Ziehen dreht das Modell · Mausrad/zwei Finger zoomt</div>
 
   <div id="success" class="success hidden">
     <div class="success-card">🎉 Super! Alles richtig sortiert!</div>
   </div>
 
-  <div id="help" class="overlay">
+  <div id="help" class="overlay hidden">
     <div class="panel help-card">
       <h2>So geht's</h2>
       <ol>

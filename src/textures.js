@@ -166,3 +166,8 @@ export async function setLabels(on) {
     f.texture.needsUpdate = true;
   }));
 }
+
+// Zugriff auf die gezeichnete Würfelseite (z. B. für die Abwicklung in der Planungsansicht)
+export function faceCanvas(kind, id) {
+  return faceCache.get(kind + ':' + id)?.canvas || null;
+}

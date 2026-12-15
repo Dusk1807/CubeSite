@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { TONNEN, MUELL, WUERFEL, EINSTELLUNGEN } from './config.js';
-import { faceTexture, woodTexture, preloadImages, setLabels } from './textures.js';
+import { faceTexture, faceCanvas, woodTexture, preloadImages, setLabels } from './textures.js';
 import { Sound } from './sound.js';
 
 // ------------------------------------------------------------
@@ -77,17 +78,22 @@ function slotPos(s, lift = 0) {
 const app = document.getElementById('app');
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setSize(app.clientWidth, app.clientHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 app.appendChild(renderer.domElement);
 const canvas = renderer.domElement;
 
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 100);
+const labelRenderer = new CSS2DRenderer();
+labelRenderer.domElement.className = 'labels';
+app.appendChild(labelRenderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0xc9a77c, 1.9));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, app.clientWidth / app.clientHeight, 0.1, 100);
+
+const hemi = new THREE.HemisphereLight(0xffffff, 0xc9a77c, 1.9);
+scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff4e0, 2.1);
 sun.position.set(-3.5, 9, 5);
 sun.castShadow = true;
@@ -111,16 +117,28 @@ scene.add(table);
 
 const plyMat = new THREE.MeshStandardMaterial({ map: woodTexture({ base: '#ecdcbe', seed: 5 }), roughness: 0.85 });
 const plyMat2 = new THREE.MeshStandardMaterial({ map: woodTexture({ base: '#f2e5cb', seed: 9 }), roughness: 0.85 });
+// Planungsansicht: flache Flächen mit Konturlinien (wie eine technische Zeichnung)
+const sketchMat = new THREE.MeshBasicMaterial({ color: '#e4ebf3' });
+const sketchMat2 = new THREE.MeshBasicMaterial({ color: '#f7f9fc' });
+const lineMat = new THREE.LineBasicMaterial({ color: '#2f5d8c' });
+const boardParts = [];
+const sketchLines = [];
 function box(w, h, d, mat, x, y, z) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  const geo = new THREE.BoxGeometry(w, h, d);
+  const m = new THREE.Mesh(geo, mat);
   m.position.set(x, y, z);
   m.castShadow = m.receiveShadow = true;
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), lineMat);
+  edges.visible = false;
+  m.add(edges);
+  sketchLines.push(edges);
+  boardParts.push({ mesh: m, wood: mat, sketch: mat === plyMat ? sketchMat : sketchMat2 });
   scene.add(m);
   return m;
 }
 const INNER = PITCH * 3;
 const RIM = 0.07;
-box(4.25, 0.1, 4.25, plyMat, -0.2, -0.05, 0.2);                        // Grundplatte
+box(4.6, 0.1, 4.6, plyMat, 0, -0.05, 0);                               // Grundplatte
 box(INNER + RIM * 2, 0.08, INNER + RIM * 2, plyMat2, 0, 0.04, 0);       // Boden der Fassung
 const rimH = 0.22, rimY = TRAY_TOP + rimH / 2;
 const half = INNER / 2 + RIM / 2;
@@ -131,6 +149,24 @@ box(RIM, rimH, INNER, plyMat2, half, rimY, 0);
 for (const k of [-0.5, 0.5]) {                                          // Trennstege
   box(INNER, 0.14, 0.04, plyMat2, 0, TRAY_TOP + 0.07, k * PITCH);
   box(0.04, 0.14, INNER, plyMat2, k * PITCH, TRAY_TOP + 0.07, 0);
+}
+
+// Beschriftung der Fächer (nur Planungsansicht): Spalten A–C, Reihen 1–3
+const planLabels = [];
+function addLabel(text, x, y, z, cls = '') {
+  const el = document.createElement('div');
+  el.className = 'lbl ' + cls;
+  el.textContent = text;
+  const o = new CSS2DObject(el);
+  o.position.set(x, y, z);
+  o.visible = false;
+  scene.add(o);
+  planLabels.push(o);
+}
+const slotName = (s) => 'ABC'[s % 3] + (Math.floor(s / 3) + 1);
+for (let i = 0; i < 3; i++) {
+  addLabel('ABC'[i], (i - 1) * PITCH, 0, 2.6);
+  addLabel(String(i + 1), -2.6, 0, (i - 1) * PITCH);
 }
 
 // Sensoren (sichtbar, wenn ein Fach leer ist) und Markierung zum Ablegen
@@ -153,7 +189,7 @@ for (let s = 0; s < 9; s++) {
 }
 
 // ------------------------------------------------------------
-// LEDs (3 links = Reihen, 3 vorne = Spalten – wie am echten Modell)
+// LEDs: je 3 auf jeder Seite (links/rechts = Reihen, vorne/hinten = Spalten)
 // ------------------------------------------------------------
 function glowTexture() {
   const c = document.createElement('canvas');
@@ -186,13 +222,16 @@ function addLed(x, z, kind, idx) {
   sprite.position.set(x, 0.07, z);
   sprite.scale.setScalar(0.75);
   scene.add(sprite);
-  const light = new THREE.PointLight(color, 0, 1.6, 2);
-  light.position.set(x, 0.2, z);
-  scene.add(light);
-  leds.push({ kind, idx, bulbMat, sprite, light, level: 0, target: 0 });
+  leds.push({ kind, idx, bulbMat, sprite, level: 0, target: 0 });
 }
-for (let i = 0; i < 3; i++) addLed(-2.08, (i - 1) * PITCH, 'reihe', i);
-for (let i = 0; i < 3; i++) addLed((i - 1) * PITCH, 2.08, 'spalte', i);
+const LED_D = 2.08;
+for (let i = 0; i < 3; i++) {
+  const o = (i - 1) * PITCH;
+  addLed(-LED_D, o, 'reihe', i);
+  addLed(LED_D, o, 'reihe', i);
+  addLed(o, LED_D, 'spalte', i);
+  addLed(o, -LED_D, 'spalte', i);
+}
 
 // ------------------------------------------------------------
 // Würfel
@@ -200,6 +239,8 @@ for (let i = 0; i < 3; i++) addLed((i - 1) * PITCH, 2.08, 'spalte', i);
 const cubeGeo = new RoundedBoxGeometry(1, 1, 1, 4, 0.05);
 const cubes = [];
 const slots = new Array(9).fill(null);
+const magnets = [];
+const magnetMat = new THREE.MeshBasicMaterial({ color: '#d33c3c' });
 
 WUERFEL.forEach((def, i) => {
   const faces = new Array(6);
@@ -212,7 +253,20 @@ WUERFEL.forEach((def, i) => {
   mesh.castShadow = mesh.receiveShadow = true;
   mesh.position.copy(slotPos(i));
   scene.add(mesh);
-  const cube = { index: i, def, faces, correctFace: passend[0], mesh, slot: i, q: new THREE.Quaternion(), path: [], lift: 0, scale: 1 };
+  const outline = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.002, 1.002, 1.002)), new THREE.LineBasicMaterial({ color: '#2f5d8c' }));
+  outline.visible = false;
+  mesh.add(outline);
+  sketchLines.push(outline);
+  // Magnet sitzt gegenüber der richtigen Seite (nur in der Planungsansicht sichtbar)
+  const magnetFace = passend[0] ^ 1;
+  const magnet = new THREE.Mesh(new THREE.RingGeometry(0.07, 0.11, 32), magnetMat);
+  const n = FACE_NORMALS[magnetFace];
+  magnet.position.copy(n).multiplyScalar(0.503);
+  magnet.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n);
+  magnet.visible = false;
+  mesh.add(magnet);
+  magnets.push(magnet);
+  const cube = { index: i, def, faces, correctFace: passend[0], magnetFace, mesh, outline, slot: i, q: new THREE.Quaternion(), path: [], lift: 0, scale: 1 };
   mesh.userData.cube = cube;
   cubes.push(cube);
   slots[i] = cube;
@@ -260,12 +314,32 @@ controls.update();
 
 function fitCamera() {
   // auf schmalen Bildschirmen (Handy hochkant) weiter weg
-  const aspect = window.innerWidth / window.innerHeight;
+  const aspect = app.clientWidth / app.clientHeight;
   const dist = Math.min(15, aspect < 0.85 ? 9.2 * Math.pow(0.85 / aspect, 0.85) : 9.2);
   const dir = camera.position.clone().sub(controls.target).normalize();
   camera.position.copy(controls.target).addScaledVector(dir, dist);
 }
 fitCamera();
+
+// Kamera-Voreinstellungen der Planungsansicht
+let camGoal = null;
+const CAM_PRESETS = {
+  persp: new THREE.Vector3(0, 7.0, 6.2),
+  top: new THREE.Vector3(0, 10, 0.01),
+  front: new THREE.Vector3(0, 1.3, 9.5),
+  side: new THREE.Vector3(9.5, 1.3, 0),
+};
+function setCamPreset(name) {
+  controls.target.set(0, name === 'persp' ? 0.2 : 0.3, name === 'persp' ? 0.25 : 0);
+  const aspect = app.clientWidth / app.clientHeight;
+  const dist = Math.min(15, aspect < 0.85 ? 9.4 * Math.pow(0.85 / aspect, 0.85) : 9.4);
+  camGoal = CAM_PRESETS[name].clone().normalize().multiplyScalar(dist).add(controls.target);
+  document.querySelectorAll('[data-cam]').forEach((b) => b.classList.toggle('on', b.dataset.cam === name));
+}
+controls.addEventListener('start', () => {
+  camGoal = null;
+  document.querySelectorAll('[data-cam]').forEach((b) => b.classList.remove('on'));
+});
 
 function onDown(e) {
   pointer = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, moved: 0, rotating: false };
@@ -353,6 +427,7 @@ function handleClick(e) {
 function pickUp(c) {
   if (held) placeHeld(held.from);
   held = { cube: c, from: c.slot };
+  selectCube(c);
   slots[c.slot] = null;
   c.path = [slotPos(c.slot, 1.3)];
   c.slot = null;
@@ -456,7 +531,10 @@ function evaluate(delay = 0) {
     const n = ok.filter(Boolean).length;
     ui.counter.textContent = `${n} von 9 richtig`;
     ui.counter.classList.toggle('hidden', !settings.zaehler);
-    if (solved && !wasSolved) celebrate();
+    renderTable(ok);
+    ui.planStatus.textContent = solved ? 'Alle 9 Würfel richtig – LEDs leuchten.' : `${n} von 9 Würfeln richtig.`;
+    ui.planStatus.classList.toggle('ok', solved);
+    if (solved && !wasSolved && view === 'demo') celebrate();
     if (!solved) ui.success.classList.add('hidden');
     wasSolved = solved;
   }, delay);
@@ -486,26 +564,129 @@ const $ = (id) => document.getElementById(id);
 const ui = {
   hold: $('hold'), holdTop: $('hold-top'), hint: $('hint'), counter: $('counter'),
   success: $('success'), settings: $('settings'), help: $('help'),
+  table: $('cube-table'), net: $('net'), netTitle: $('net-title'), planStatus: $('plan-status'),
 };
-$('btn-mischen').onclick = shuffle;
-$('btn-reset').onclick = resetAll;
-$('btn-loesung').onclick = solve;
+const ACTIONS = { shuffle, reset: resetAll, solve };
+document.querySelectorAll('[data-action]').forEach((b) => (b.onclick = () => ACTIONS[b.dataset.action]()));
 $('btn-back').onclick = () => held && placeHeld(held.from);
 $('btn-help').onclick = () => ui.help.classList.remove('hidden');
 $('btn-start').onclick = () => ui.help.classList.add('hidden');
 $('btn-settings').onclick = () => ui.settings.classList.toggle('hidden');
 document.querySelectorAll('[data-rot]').forEach((b) => (b.onclick = () => rotateHeld(b.dataset.rot)));
+document.querySelectorAll('[data-cam]').forEach((b) => (b.onclick = () => setCamPreset(b.dataset.cam)));
+document.querySelectorAll('[data-view]').forEach((b) => (b.onclick = () => setView(b.dataset.view)));
 
-const setLed = $('set-led'), setLabelsBox = $('set-labels'), setCounter = $('set-counter'), setSound = $('set-sound');
-setLed.value = settings.ledModus;
-setLabelsBox.checked = settings.beschriftung;
-setCounter.checked = settings.zaehler;
-setSound.checked = settings.toene;
+// Einstellungen: gleiche Felder gibt es in beiden Ansichten – alle synchron halten
+const applySetting = {
+  ledModus: () => evaluate(),
+  beschriftung: () => setLabels(settings.beschriftung).then(renderNet),
+  zaehler: () => evaluate(),
+  toene: () => Sound.setEnabled(settings.toene),
+};
+function syncInputs() {
+  document.querySelectorAll('[data-setting]').forEach((el) => {
+    const v = settings[el.dataset.setting];
+    if (el.type === 'checkbox') el.checked = v; else el.value = v;
+  });
+}
+document.querySelectorAll('[data-setting]').forEach((el) => {
+  el.onchange = () => {
+    const key = el.dataset.setting;
+    settings[key] = el.type === 'checkbox' ? el.checked : el.value;
+    saveSettings();
+    syncInputs();
+    applySetting[key]();
+  };
+});
+syncInputs();
 Sound.setEnabled(settings.toene);
-setLed.onchange = () => { settings.ledModus = setLed.value; saveSettings(); evaluate(); };
-setLabelsBox.onchange = () => { settings.beschriftung = setLabelsBox.checked; saveSettings(); setLabels(settings.beschriftung); };
-setCounter.onchange = () => { settings.zaehler = setCounter.checked; saveSettings(); evaluate(); };
-setSound.onchange = () => { settings.toene = setSound.checked; saveSettings(); Sound.setEnabled(settings.toene); };
+
+// ------------------------------------------------------------
+// Planungsansicht: Tabelle und Abwicklung
+// ------------------------------------------------------------
+let selected = cubes[0];
+function selectCube(c) {
+  selected = c;
+  cubes.forEach((k) => k.outline.material.color.set(k === c ? '#e8590c' : '#2f5d8c'));
+  renderTable();
+  renderNet();
+}
+
+let lastOk = [];
+function renderTable(ok = lastOk) {
+  lastOk = ok;
+  const rows = cubes.map((c) => {
+    const t = TONNEN[c.def.tonne];
+    const right = MUELL[c.faces[c.correctFace].id].name;
+    const top = c.slot === null ? '(in der Hand)' : faceName(c, upFace(c.q)).replace(/^Tonne „(.*)“$/, 'Tonne');
+    const good = isCorrect(c);
+    return `<tr data-cube="${c.index}" class="${c === selected ? 'sel' : ''}">
+      <td>W${c.index + 1}</td><td>${c.slot === null ? '–' : slotName(c.slot)}</td>
+      <td><i class="dot" style="background:${t.farbe}"></i>${t.name}</td>
+      <td>${right}</td><td>${top}</td><td class="${good ? 'yes' : 'no'}">${good ? '✓' : '✗'}</td></tr>`;
+  });
+  ui.table.innerHTML = rows.join('');
+}
+ui.table.onclick = (e) => {
+  const tr = e.target.closest('tr[data-cube]');
+  if (tr) selectCube(cubes[+tr.dataset.cube]);
+};
+
+// Abwicklung (Würfelnetz): oben / links-vorne-rechts-hinten / unten
+const NET = [[2, 2, 1], [1, 1, 2], [4, 2, 2], [0, 3, 2], [5, 4, 2], [3, 2, 3]]; // [Seite, Spalte, Reihe]
+const SIDE_NAME = ['rechts', 'links', 'oben', 'unten', 'vorne', 'hinten'];
+function renderNet() {
+  const c = selected;
+  ui.netTitle.textContent = `W${c.index + 1} · ${TONNEN[c.def.tonne].name}`;
+  ui.net.innerHTML = '';
+  for (const [f, col, row] of NET) {
+    const face = c.faces[f];
+    const cell = document.createElement('div');
+    cell.className = 'cell' + (f === c.correctFace ? ' right' : '') + (f === TONNEN_FACE ? ' bin' : '');
+    cell.style.gridColumn = col;
+    cell.style.gridRow = row;
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 160;
+    const src = faceCanvas(face.kind, face.id);
+    if (src) cv.getContext('2d').drawImage(src, 0, 0, 160, 160);
+    cell.appendChild(cv);
+    const tag = document.createElement('span');
+    tag.textContent = SIDE_NAME[f] + (f === c.correctFace ? ' · richtig' : f === c.magnetFace ? ' · Magnet' : f === TONNEN_FACE ? ' · Start' : '');
+    cell.appendChild(tag);
+    if (f === c.magnetFace) cell.classList.add('magnet');
+    ui.net.appendChild(cell);
+  }
+}
+
+// ------------------------------------------------------------
+// Ansicht umschalten
+// ------------------------------------------------------------
+let view = 'plan';
+let helpShown = false;
+function setView(v) {
+  view = v;
+  const plan = v === 'plan';
+  document.body.dataset.view = v;
+  document.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === v));
+  table.visible = !plan;
+  sun.castShadow = !plan;
+  hemi.intensity = plan ? 2.6 : 1.9;
+  boardParts.forEach((p) => { p.mesh.material = plan ? p.sketch : p.wood; });
+  sketchLines.forEach((l) => (l.visible = plan));
+  magnets.forEach((m) => (m.visible = plan));
+  planLabels.forEach((l) => (l.visible = plan));
+  controls.maxPolarAngle = plan ? 1.5 : 1.32;
+  if (!plan) {
+    ui.settings.classList.add('hidden');
+    if (!helpShown) { ui.help.classList.remove('hidden'); helpShown = true; }
+    setCamPreset('persp');
+  } else {
+    ui.help.classList.add('hidden');
+    ui.success.classList.add('hidden');
+  }
+  requestAnimationFrame(onResize);
+  evaluate();
+}
 
 window.addEventListener('keydown', (e) => {
   if (!held) return;
@@ -514,11 +695,16 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ') { placeHeld(held.from); e.preventDefault(); }
 });
 
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
+function onResize() {
+  const w = app.clientWidth, h = app.clientHeight;
+  if (!w || !h) return;
+  camera.aspect = w / h;
   camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-});
+  renderer.setSize(w, h);
+  labelRenderer.setSize(w, h);
+}
+const appObserver = new ResizeObserver(onResize);
+appObserver.observe(app);
 
 // ------------------------------------------------------------
 // Animation
@@ -541,6 +727,10 @@ function animate() {
   const dt = Math.min(timer.getDelta(), 0.05);
   const t = timer.getElapsed();
   const k = 1 - Math.exp(-dt * 11);
+  if (camGoal) {
+    camera.position.lerp(camGoal, k * 0.8);
+    if (camera.position.distanceTo(camGoal) < 0.01) camGoal = null;
+  }
   controls.update();
 
   for (const c of cubes) {
@@ -578,11 +768,11 @@ function animate() {
     const pulse = solved ? 0.85 + 0.15 * Math.sin(t * 5 + led.idx) : 1;
     const l = led.level * pulse;
     led.bulbMat.emissiveIntensity = l * 3;
-    led.sprite.material.opacity = l;
-    led.light.intensity = l * 0.7;
+    led.sprite.material.opacity = view === 'plan' ? 0 : l;
   }
 
   renderer.render(scene, camera);
+  labelRenderer.render(scene, camera);
   requestAnimationFrame(animate);
 }
 
@@ -592,6 +782,7 @@ function animate() {
 preloadImages().then(async () => {
   await setLabels(settings.beschriftung);
   $('loading').remove();
-  evaluate();
+  setView('plan');
+  selectCube(cubes[0]);
   animate();
 });

@@ -5,6 +5,17 @@ Auf der Standard-Seite jedes Würfels ist eine Tonne (Papier, Gelbe Tonne, Restm
 auf den anderen 5 Seiten Müll – nur ein Teil gehört in die Tonne.
 Liegt bei allen Würfeln der richtige Müll oben („Magnet auf dem Sensor“), leuchten die LEDs.
 
+## Ansichten
+
+Über die Leiste oben wechselt man zwischen:
+
+- **Planung** (Start): Skizzen-/Bauplan-Ansicht ohne Tisch, mit Fachbezeichnungen (A–C, 1–3),
+  Kamera-Voreinstellungen (Perspektive, Draufsicht, Vorne, Seite), Würfel-Tabelle,
+  Abwicklung jedes Würfels und Markierung der Magnet-Seite (roter Ring).
+- **Demo (kindgerecht)**: das Spiel mit Holzoptik, großen Buttons, Klängen und Konfetti.
+
+Die LEDs sitzen auf allen vier Seiten (je 3): links/rechts stehen für die Reihen, vorne/hinten für die Spalten.
+
 ## Bedienung
 
 - **Würfel anklicken**: Würfel wird herausgenommen
