@@ -1,0 +1,28 @@
+{
+  "name": "muell-wuerfel",
+  "version": "1.0.0",
+  "description": "3D-Modell des Müll-Würfel-Spiels",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "build:single": "vite build --mode single",
+    "preview": "vite preview --host"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Dusk1807/CubeSite.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Dusk1807/CubeSite/issues"
+  },
+  "homepage": "https://github.com/Dusk1807/CubeSite#readme",
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.3",
+    "vite-plugin-singlefile": "^2.3.4"
+  },
+  "private": true,
+  "type": "module"
+}
