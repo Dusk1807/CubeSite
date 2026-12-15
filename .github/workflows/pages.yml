@@ -33,7 +33,7 @@ jobs:
       # upload-artifact in einer Version, die von sich aus Node 24 nutzt)
       - name: Seite verpacken
         run: tar --dereference --hard-dereference --directory dist -cvf "$RUNNER_TEMP/artifact.tar" --exclude=.git --exclude=.github .
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: github-pages
           path: ${{ runner.temp }}/artifact.tar
