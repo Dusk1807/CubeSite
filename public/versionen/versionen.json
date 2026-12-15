@@ -66,5 +66,11 @@
     "datum": "2026-12-15",
     "titel": "Perspektive als Standard",
     "notizen": "Planung startet jetzt perspektivisch; die technische Zeichnung (ohne Perspektive) bleibt unter „Projektion“ wählbar."
+  },
+  {
+    "version": "2.0.2",
+    "datum": "2026-12-15",
+    "titel": "Umschalter „Demo“",
+    "notizen": "Der Umschalter oben heißt jetzt nur noch „Demo“."
   }
 ]

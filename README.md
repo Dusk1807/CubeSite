@@ -10,7 +10,7 @@ Liegt bei allen Würfeln der richtige Müll oben („Magnet auf dem Sensor“), 
 Es gibt zwei Seiten:
 
 - `/` – Planung mit Umschaltleiste zur Demo
-- `/demo/` – nur die kindgerechte Demo, ohne Umschaltleiste
+- `/demo/` – nur die Demo, ohne Umschaltleiste
 
 Über die Leiste oben wechselt man zwischen:
 
@@ -25,7 +25,7 @@ Es gibt zwei Seiten:
   Außenmaße, Höhen) und wahlweise Projektion ohne Perspektive.
   **Motiv-Editor** („✎ Motive bearbeiten“): Tonne und Müll-Teile je Würfel wählen, eigene Teile mit
   Bild und Erklärung anlegen, Prüfung „genau ein passendes Teil“, Austausch per JSON.
-- **Demo (kindgerecht)**: das Spiel mit Holzoptik, großen Buttons, Klängen und Konfetti,
+- **Demo**: kindgerecht – das Spiel mit Holzoptik, großen Buttons, Klängen und Konfetti,
   Erklärungen beim Zurücklegen („Richtig! …“ / „Hmm … gehört in …“) und Knopf „Warum?“,
   Sprachen: Deutsch, Englisch, Türkisch, Arabisch, Ukrainisch (Übersetzungen bitte von Muttersprachlern prüfen).
 
