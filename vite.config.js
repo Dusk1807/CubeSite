@@ -1,10 +1,31 @@
 import { defineConfig } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 
-// `npm run build`        -> normaler Build in dist/
-// `npm run build:single` -> alles in EINER HTML-Datei (zum Weitergeben/Offline-Öffnen)
-export default defineConfig(({ mode }) => ({
-  base: './',
-  plugins: mode === 'single' ? [viteSingleFile()] : [],
-  build: { outDir: mode === 'single' ? 'dist-single' : 'dist' },
-}));
+// Erzeugt zusätzlich demo/index.html: dieselbe Seite, aber fest in der
+// kindgerechten Demo-Ansicht ohne Umschaltleiste.
+function demoPage(single) {
+  return {
+    name: 'demo-page',
+    enforce: 'post',
+    generateBundle(_, bundle) {
+      const page = bundle['index.html'];
+      if (!page) return;
+      let html = String(page.source)
+        .replace('<body data-view="plan">', '<body data-view="demo" data-locked="1">')
+        .replace(/<title>[^<]*<\/title>/, '<title>Müll-Würfel – Demo</title>');
+      if (!single) html = html.replaceAll('"./assets/', '"../assets/');
+      this.emitFile({ type: 'asset', fileName: 'demo/index.html', source: html });
+    },
+  };
+}
+
+// `npm run build`        -> Website in dist/ (Planung unter /, Demo unter /demo/)
+// `npm run build:single` -> je EINE HTML-Datei in dist-single/ (offline doppelklickbar)
+export default defineConfig(({ mode }) => {
+  const single = mode === 'single';
+  return {
+    base: './',
+    plugins: [...(single ? [viteSingleFile()] : []), demoPage(single)],
+    build: { outDir: single ? 'dist-single' : 'dist' },
+  };
+});

@@ -232,3 +232,7 @@ body[data-view="demo"] .gizmo { display: none; }
 .planpanel .seg.wide button { font-size: 12px; }
 .planpanel input[type="range"] { display: block; width: 100%; margin-top: 4px; }
 .planpanel input[type="color"] { width: 44px; height: 26px; padding: 0; border: 1px solid #b8c4d2; border-radius: 4px; background: none; }
+
+/* Reine Demo-Seite (demo/index.html): keine Umschaltleiste */
+body[data-locked] { --bar: 0px; }
+body[data-locked] .viewbar { display: none; }

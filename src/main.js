@@ -119,8 +119,9 @@ scene.add(table);
 const plyMat = new THREE.MeshStandardMaterial({ map: woodTexture({ base: '#ecdcbe', seed: 5 }), roughness: 0.85 });
 const plyMat2 = new THREE.MeshStandardMaterial({ map: woodTexture({ base: '#f2e5cb', seed: 9 }), roughness: 0.85 });
 // Planungsansicht: flache Flächen mit Konturlinien (wie eine technische Zeichnung)
-const sketchMat = new THREE.MeshBasicMaterial({ color: '#e4ebf3' });
-const sketchMat2 = new THREE.MeshBasicMaterial({ color: '#f7f9fc' });
+// halb durchsichtig, damit man durch Bodenplatte und Fassung hindurch den Aufbau sieht
+const sketchMat = new THREE.MeshBasicMaterial({ color: '#9db8d6', transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide });
+const sketchMat2 = new THREE.MeshBasicMaterial({ color: '#b9cde3', transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide });
 const lineMat = new THREE.LineBasicMaterial({ color: '#2f5d8c' });
 const boardParts = [];
 const sketchLines = [];
@@ -186,6 +187,12 @@ for (let s = 0; s < 9; s++) {
   under.visible = false;
   scene.add(under);
   underSensors.push(under);
+  // Sensor-Platine unter der Bodenplatte (Skizze)
+  const chip = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.05, 0.16), new THREE.MeshBasicMaterial({ color: '#2f5d8c' }));
+  chip.position.set(p.x, -0.13, p.z);
+  chip.visible = false;
+  scene.add(chip);
+  underSensors.push(chip);
   const plane = new THREE.Mesh(
     new THREE.PlaneGeometry(1.06, 1.06),
     new THREE.MeshBasicMaterial({ color: '#43c463', transparent: true, opacity: 0, depthWrite: false }),
@@ -265,7 +272,18 @@ const cubeGeo = settings.wuerfelStil === 'einfach' ? cubeGeoPlain : cubeGeoRound
 const cubes = [];
 const slots = new Array(9).fill(null);
 const magnets = [];
-const magnetMat = new THREE.MeshBasicMaterial({ color: '#d33c3c' });
+const magnetMat = new THREE.MeshBasicMaterial({ color: '#d33c3c', side: THREE.DoubleSide });
+const cubeMats = [];
+// Röntgen-Ansicht: Würfel durchsichtig, damit Magnete und Sensoren sichtbar werden
+function applyXray() {
+  const on = view === 'plan' && settings.roentgen;
+  for (const m of cubeMats) {
+    m.transparent = on;
+    m.opacity = on ? 0.28 : 1;
+    m.depthWrite = !on;
+    m.needsUpdate = true;
+  }
+}
 
 WUERFEL.forEach((def, i) => {
   const faces = new Array(6);
@@ -274,6 +292,7 @@ WUERFEL.forEach((def, i) => {
   const passend = faces.map((f, fi) => (f.kind === 'muell' && MUELL[f.id]?.tonne === def.tonne ? fi : -1)).filter((x) => x >= 0);
   if (passend.length !== 1) console.warn(`Würfel ${i + 1}: es sollte genau 1 passendes Motiv geben, gefunden: ${passend.length}`);
   const mats = faces.map((f) => new THREE.MeshStandardMaterial({ map: faceTexture(f.kind, f.id, renderer), roughness: 0.78 }));
+  mats.forEach((m) => cubeMats.push(m));
   const mesh = new THREE.Mesh(cubeGeo, mats);
   mesh.castShadow = mesh.receiveShadow = true;
   mesh.position.copy(slotPos(i));
@@ -612,6 +631,7 @@ const applySetting = {
   ledProSeite: () => { buildLeds(); evaluate(); },
   ledFarbe: () => ledColor.set(settings.ledFarbe),
   ledAnimation: () => {},
+  roentgen: () => applyXray(),
   wuerfelStil: () => {
     const geo = settings.wuerfelStil === 'einfach' ? cubeGeoPlain : cubeGeoRound;
     cubes.forEach((c) => (c.mesh.geometry = geo));
@@ -716,6 +736,7 @@ function setView(v) {
   magnets.forEach((m) => (m.visible = plan));
   planLabels.forEach((l) => (l.visible = plan));
   underSensors.forEach((u) => (u.visible = plan));
+  applyXray();
   controls.maxPolarAngle = plan ? Math.PI : 1.32;   // in der Planung auch von unten
   if (!plan) {
     ui.settings.classList.add('hidden');
@@ -854,7 +875,7 @@ preloadImages().then(async () => {
   await setFaceStyle(settings.wuerfelStil);
   await setLabels(settings.beschriftung);
   $('loading').remove();
-  setView('plan');
+  setView(document.body.dataset.locked ? 'demo' : 'plan');
   selectCube(cubes[0]);
   animate();
 });

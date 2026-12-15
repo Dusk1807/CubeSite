@@ -7,6 +7,11 @@ Liegt bei allen Würfeln der richtige Müll oben („Magnet auf dem Sensor“), 
 
 ## Ansichten
 
+Es gibt zwei Seiten:
+
+- `/` – Planung mit Umschaltleiste zur Demo
+- `/demo/` – nur die kindgerechte Demo, ohne Umschaltleiste
+
 Über die Leiste oben wechselt man zwischen:
 
 - **Planung** (Start): Skizzen-/Bauplan-Ansicht ohne Tisch, mit Fachbezeichnungen (A–C, 1–3),
