@@ -53,5 +53,7 @@ npm run build:single   # alles in EINER Datei: dist-single/index.html (offline d
 
 ## Online
 
+Besucherstatistik: https://dusk1807.goatcounter.com
+
 Die Website wird bei jedem Push automatisch über GitHub Pages veröffentlicht
 (Workflow `.github/workflows/pages.yml`): https://dusk1807.github.io/CubeSite/

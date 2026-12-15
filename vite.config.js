@@ -19,13 +19,22 @@ function demoPage(single) {
   };
 }
 
+// Besucherzähler (GoatCounter) – nur für die veröffentlichte Website, nicht für die Einzeldatei.
+// Statistik: https://dusk1807.goatcounter.com
+const GOATCOUNTER = '<script data-goatcounter="https://dusk1807.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>';
+const counter = {
+  name: 'goatcounter',
+  apply: 'build',
+  transformIndexHtml: (html) => html.replace('</body>', `  ${GOATCOUNTER}\n</body>`),
+};
+
 // `npm run build`        -> Website in dist/ (Planung unter /, Demo unter /demo/)
 // `npm run build:single` -> je EINE HTML-Datei in dist-single/ (offline doppelklickbar)
 export default defineConfig(({ mode }) => {
   const single = mode === 'single';
   return {
     base: './',
-    plugins: [...(single ? [viteSingleFile()] : []), demoPage(single)],
+    plugins: [...(single ? [viteSingleFile()] : [counter]), demoPage(single)],
     build: { outDir: single ? 'dist-single' : 'dist' },
   };
 });
