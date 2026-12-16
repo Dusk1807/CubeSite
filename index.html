@@ -146,16 +146,18 @@
   </div>
 
   <div id="hold" class="holdbar hidden demo-ui">
-    <div class="hold-info"><span data-i18n="holdTop">Oben liegt:</span> <b id="hold-top">–</b></div>
+    <button id="btn-why" class="why demo-only" data-i18n-title="why" title="Warum?" aria-label="Warum?">?</button>
+    <div class="hold-info"><span id="hold-label">Oben liegt:</span> <b id="hold-top">–</b></div>
     <div class="hold-controls">
-      <button data-rot="left" title="nach links kippen (←)">⬅</button>
-      <button data-rot="up" title="nach hinten kippen (↑)">⬆</button>
-      <button data-rot="down" title="nach vorne kippen (↓)">⬇</button>
-      <button data-rot="right" title="nach rechts kippen (→)">➡</button>
       <button data-rot="spinL" title="drehen (Q)">⟲</button>
+      <div class="dpad">
+        <button data-rot="up" class="d-up" title="nach hinten kippen (↑)">⬆</button>
+        <button data-rot="left" class="d-left" title="nach links kippen (←)">⬅</button>
+        <button data-rot="down" class="d-down" title="nach vorne kippen (↓)">⬇</button>
+        <button data-rot="right" class="d-right" title="nach rechts kippen (→)">➡</button>
+      </div>
       <button data-rot="spinR" title="drehen (E)">⟳</button>
-      <button id="btn-why" class="why demo-only" data-i18n="why">Warum?</button>
-      <button id="btn-back" class="primary" data-i18n="back">Zurücklegen ✓</button>
+      <button id="btn-back" class="primary" data-i18n="back">Bestätigen ✓</button>
     </div>
     <div class="hold-hint" data-i18n="holdHint">Würfel mit der Maus/dem Finger drehen · Auf ein anderes Fach klicken zum Tauschen</div>
   </div>

@@ -84,5 +84,11 @@
     "datum": "2026-12-15",
     "titel": "Mischen und Neu in der Demo",
     "notizen": "Demo: „Mischen“ und „Neu“ verteilen die Würfel zufällig auf die Fächer, die Tonnen zeigen dabei immer nach oben."
+  },
+  {
+    "version": "2.2.0",
+    "datum": "2026-12-16",
+    "titel": "Steuerkreuz und Bestätigen",
+    "notizen": "Demo: Anzeige „In die Papiertonne gehört: …“ je nach Tonne, Dreh-Knöpfe als Steuerkreuz, runder ?-Knopf oben rechts statt „Warum?“, „Zurücklegen“ heißt jetzt „Bestätigen“."
   }
 ]

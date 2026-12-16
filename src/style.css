@@ -421,7 +421,7 @@ body[data-view="demo"] .holdbar {
 body[data-view="demo"] .hold-info b { color: var(--aha-green); }
 body[data-view="demo"] .holdbar .why { background: #f3f7e6; }
 body[data-view="demo"] .hint { bottom: calc(14px + var(--foot)); background: rgba(255,255,255,.9); color: var(--aha-muted); border-radius: 8px; }
-body[data-view="demo"] .explain { bottom: calc(150px + var(--foot)); border-left-color: #6ca5da; }
+body[data-view="demo"] .explain { bottom: calc(215px + var(--foot)); border-left-color: #6ca5da; }
 body[data-view="demo"] .explain.good { border-left-color: var(--aha-green); }
 body[data-view="demo"] .explain.bad { border-left-color: var(--aha-orange); }
 body[data-view="demo"] .explain.good b { color: var(--aha-green); }
@@ -443,3 +443,28 @@ body[data-view="demo"] .explain.good[dir="rtl"] { border-right-color: var(--aha-
 body[data-view="demo"] .explain.bad[dir="rtl"] { border-right-color: var(--aha-orange); }
 body[data-view="demo"] .overlay[dir="rtl"] .help-card li { padding-left: 0; padding-right: 36px; }
 body[data-view="demo"] .overlay[dir="rtl"] .help-card li::before { left: auto; right: 0; }
+
+/* ============================================================
+   Haltebereich: Steuerkreuz, Fragezeichen oben rechts
+   ============================================================ */
+.holdbar { padding-right: 52px; padding-left: 52px; }
+.hold-controls { align-items: flex-end; }
+.dpad {
+  display: grid; grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(2, auto); gap: 6px;
+  direction: ltr; /* Pfeile auch bei Arabisch nicht spiegeln */
+}
+.dpad .d-up { grid-column: 2; grid-row: 1; }
+.dpad .d-left { grid-column: 1; grid-row: 2; }
+.dpad .d-down { grid-column: 2; grid-row: 2; }
+.dpad .d-right { grid-column: 3; grid-row: 2; }
+.holdbar button.why {
+  position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; padding: 0;
+  border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem; line-height: 1;
+}
+.holdbar[dir="rtl"] button.why { right: auto; left: 12px; }
+body[data-view="demo"] .holdbar button.why { background: #f3f7e6; }
+body[data-view="plan"] .holdbar { padding-left: 16px; padding-right: 16px; }
+@media (max-width: 640px) {
+  .holdbar { padding-left: 14px; padding-right: 50px; }
+  .holdbar[dir="rtl"] { padding-left: 50px; padding-right: 14px; }
+}

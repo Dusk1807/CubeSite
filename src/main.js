@@ -459,7 +459,7 @@ const lang = () => (view === 'demo' ? settings.sprache : 'de');
 
 function faceName(cube, f) {
   const face = cube.faces[f];
-  return face.kind === 'tonne' ? t('binTop', { bin: binName(face.id) }) : itemName(face.id);
+  return face.kind === 'tonne' ? t('turnMe') : itemName(face.id);
 }
 const isCorrect = (c) => c && c.slot !== null && c.correctFace >= 0 && upFace(c.q) === c.correctFace;
 
@@ -632,6 +632,13 @@ function handleClick(e) {
 // ------------------------------------------------------------
 // Aktionen
 // ------------------------------------------------------------
+// "In die Papiertonne gehört:" usw. – je nach Tonne des Würfels
+function setHoldLabel(c) {
+  const ui0 = UI[lang()] || UI.de;
+  const into = ui0.binInto || UI.de.binInto;
+  $('hold-label').textContent = into?.[c.def.tonne] || t('holdTop');
+}
+
 function pickUp(c) {
   if (held) placeHeld(held.from);
   held = { cube: c, from: c.slot };
@@ -642,6 +649,8 @@ function pickUp(c) {
   hoverCube = null;
   Sound.pick();
   hideExplain();
+  setHoldLabel(c);
+  lastTop = '';
   ui.hold.classList.remove('hidden');
   ui.hint.classList.add('hidden');
   evaluate();
@@ -1019,6 +1028,8 @@ async function applyLanguage() {
   hideExplain();
   document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-html]').forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
+  document.querySelectorAll('[data-i18n-title]').forEach((el) => { el.title = t(el.dataset.i18nTitle); el.setAttribute('aria-label', el.title); });
+  if (held) setHoldLabel(held.cube);
   document.querySelectorAll('.demo-ui').forEach((el) => el.setAttribute('dir', rtl ? 'rtl' : 'ltr'));
   document.documentElement.lang = l;
   lastTop = '';

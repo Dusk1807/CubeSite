@@ -1,6 +1,6 @@
 {
   "name": "muell-wuerfel",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "description": "3D-Modell des Müll-Würfel-Spiels",
   "scripts": {
     "dev": "vite --host",
