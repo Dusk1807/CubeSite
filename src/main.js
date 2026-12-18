@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { TONNEN, EINSTELLUNGEN, MASSE } from './config.js';
-import { faceTexture, faceCanvas, woodTexture, preloadImages, setLabels, setFaceStyle, clearTextures } from './textures.js';
+import { TONNEN, EINSTELLUNGEN, MASSE, SCHRIFTEN } from './config.js';
+import { faceTexture, faceCanvas, woodTexture, preloadImages, setLabels, setFaceStyle, clearTextures, setFont } from './textures.js';
 import { data, validate, setLang, binName, itemName, itemExplain, fmt } from './store.js';
 import { SPRACHEN, UI } from './i18n.js';
 import { openEditor } from './editor.js';
@@ -860,6 +860,16 @@ document.querySelectorAll('.seg [data-view]').forEach((b) => (b.onclick = () => 
 const langSel = $('lang');
 langSel.innerHTML = SPRACHEN.map((s) => `<option value="${s.id}">${s.name}</option>`).join('');
 
+// Schrift der ganzen Website (Oberfläche und Namen auf den Würfeln)
+document.querySelectorAll('.font-select').forEach((el) => {
+  el.innerHTML = Object.entries(SCHRIFTEN).map(([id, f]) => `<option value="${id}" style="font-family:${f.css.replace(/"/g, "'")}">${f.name}</option>`).join('');
+});
+const fontCss = () => (SCHRIFTEN[settings.schrift] || SCHRIFTEN.arial).css;
+function applyFont() {
+  document.documentElement.style.setProperty('--font', fontCss());
+  return setFont(fontCss()).then(renderNet);
+}
+
 // Einstellungen: gleiche Felder gibt es in beiden Ansichten – alle synchron halten
 const applySetting = {
   ledModus: () => evaluate(),
@@ -875,6 +885,7 @@ const applySetting = {
   masslinien: () => { if (dimGroup) dimGroup.visible = view === 'plan' && settings.masslinien; },
   erklaerung: () => { if (!settings.erklaerung) hideExplain(); },
   sprache: () => applyLanguage(),
+  schrift: () => applyFont(),
 };
 function syncInputs() {
   document.querySelectorAll('[data-setting]').forEach((el) => {
@@ -1216,7 +1227,9 @@ syncInputs();
 Sound.setEnabled(settings.toene);
 buildBoard();
 renderMassInfo();
+document.documentElement.style.setProperty('--font', fontCss());
 preloadImages().then(async () => {
+  await setFont(fontCss());
   buildCubes();
   await setLabels(settings.beschriftung);
   $('loading').remove();

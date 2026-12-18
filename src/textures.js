@@ -106,7 +106,7 @@ function roundRect(g, x, y, w, h, r) {
 function fitText(g, text, maxW, size) {
   let s = size;
   do {
-    g.font = `bold ${s}px "Comic Sans MS", "Chalkboard SE", "Comic Neue", "Segoe Print", system-ui, sans-serif`;
+    g.font = `bold ${s}px ${labelFont}`;
     s -= 2;
   } while (g.measureText(text).width > maxW && s > 18);
 }
@@ -169,6 +169,7 @@ function darker(hex) {
 }
 
 let labelsOn = true;
+let labelFont = 'Arial, Helvetica, sans-serif';
 let faceStyle = 'holz';
 
 export function faceTexture(kind, id, renderer) {
@@ -196,6 +197,12 @@ export async function setLabels(on) {
     await drawFace(f.canvas, f.kind, f.id, on);
     f.texture.needsUpdate = true;
   }));
+}
+
+// Schrift der Namen auf den Würfeln
+export async function setFont(css) {
+  labelFont = css;
+  return setLabels(labelsOn);
 }
 
 // Nach Änderungen im Motiv-Editor: alle Bilder und Seiten neu erzeugen

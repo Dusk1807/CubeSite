@@ -24,7 +24,7 @@ function faceTex(text) {
   g.lineWidth = 6;
   g.strokeRect(3, 3, 122, 122);
   g.fillStyle = '#1d2733';
-  g.font = 'bold 26px system-ui, sans-serif';
+  g.font = 'bold 26px Arial, Helvetica, sans-serif';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   g.fillText(text, 64, 66);
@@ -42,7 +42,7 @@ function axisLabel(text, color) {
   g.arc(32, 32, 26, 0, Math.PI * 2);
   g.fill();
   g.fillStyle = '#fff';
-  g.font = 'bold 34px system-ui, sans-serif';
+  g.font = 'bold 34px Arial, Helvetica, sans-serif';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   g.fillText(text, 32, 34);

@@ -90,5 +90,11 @@
     "datum": "2026-12-16",
     "titel": "Steuerkreuz und Bestätigen",
     "notizen": "Demo: Anzeige „In die Papiertonne gehört: …“ je nach Tonne, Dreh-Knöpfe als Steuerkreuz, runder ?-Knopf oben rechts statt „Warum?“, „Zurücklegen“ heißt jetzt „Bestätigen“."
+  },
+  {
+    "version": "2.3.0",
+    "datum": "2026-12-18",
+    "titel": "Arial und Schrift-Auswahl",
+    "notizen": "Ganze Website in Arial; Schrift einstellbar (Arial, Helvetica, Verdana, Kinderschrift, Systemschrift) in Planung und Demo, gilt auch für die Namen auf den Würfeln."
   }
 ]

@@ -81,6 +81,7 @@ export const EINSTELLUNGEN = {
   ledAnimation: 'an',
   wuerfelStil: 'holz',   // 'holz' oder 'einfach'
   durchsichtig: true,    // Planung: Würfel durchsichtig darstellen (Demo immer Holz)
+  schrift: 'arial',      // Schrift der ganzen Website, siehe SCHRIFTEN
   projektion: 'persp',   // Planung: 'persp' (perspektivisch) oder 'ortho' (technische Zeichnung)
   masslinien: true,      // Planung: Maßlinien anzeigen
   erklaerung: true,      // Demo: Erklärung beim Zurücklegen
@@ -88,4 +89,13 @@ export const EINSTELLUNGEN = {
   beschriftung: true,   // Namen unter den Motiven anzeigen
   zaehler: false,       // "x von 9 richtig" anzeigen
   toene: true,          // Klänge bei Aktionen / Erfolg
+};
+
+// Wählbare Schriften (Einstellung „Schrift“). Es sind Systemschriften, es wird nichts nachgeladen.
+export const SCHRIFTEN = {
+  arial:     { name: 'Arial', css: 'Arial, Helvetica, sans-serif' },
+  helvetica: { name: 'Helvetica (wie aha)', css: '"Helvetica Neue", Helvetica, Arial, sans-serif' },
+  verdana:   { name: 'Verdana (gut lesbar)', css: 'Verdana, Geneva, Arial, sans-serif' },
+  kinder:    { name: 'Kinderschrift (Comic)', css: '"Comic Sans MS", "Chalkboard SE", "Comic Neue", Arial, sans-serif' },
+  system:    { name: 'Systemschrift', css: 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif' },
 };

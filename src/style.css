@@ -1,7 +1,10 @@
+/* Schrift der ganzen Website – wird über die Einstellung „Schrift“ geändert */
+:root { --font: Arial, Helvetica, sans-serif; }
 * { box-sizing: border-box; }
+.dim, table.mass-info td { font-variant-numeric: tabular-nums; }
 html, body {
   margin: 0; height: 100%; overflow: hidden;
-  font-family: "Nunito", "Comic Sans MS", "Chalkboard SE", system-ui, sans-serif;
+  font-family: var(--font);
   color: #3b2f2f;
   background: radial-gradient(ellipse at 50% 30%, #fffaf0 0%, #f3e6cf 60%, #e3cfae 100%);
   -webkit-tap-highlight-color: transparent;
@@ -110,13 +113,13 @@ button.big { font-size: 1.3rem; padding: 12px 28px; }
   position: fixed; top: 0; left: 0; right: 0; height: var(--bar); z-index: 20;
   display: flex; align-items: center; gap: 16px; padding: 0 14px;
   background: #1d2733; color: #e8eef5;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 14px;
+  font-family: var(--font); font-size: 14px;
 }
 .viewbar .brand { font-weight: 700; letter-spacing: .2px; }
 .seg { display: inline-flex; border: 1px solid #5b6b7d; border-radius: 8px; overflow: hidden; }
 .seg button {
   border: 0; border-radius: 0; box-shadow: none; background: transparent; color: inherit;
-  padding: 6px 14px; font: 600 13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  padding: 6px 14px; font: 600 13px var(--font);
 }
 .seg button + button { border-left: 1px solid #5b6b7d; }
 .seg button:hover { background: rgba(255,255,255,.08); }
@@ -139,7 +142,7 @@ body[data-view="plan"] .success,
 body[data-view="demo"] .planpanel { display: none !important; }
 
 body[data-view="plan"] {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font);
   color: #1d2733;
   background-color: #f4f7fb;
   background-image:
@@ -153,7 +156,7 @@ body[data-view="plan"] #app { left: var(--panel); }
 body[data-view="plan"] .confetti { display: none; }
 
 .lbl {
-  font: 700 14px system-ui, sans-serif; color: #2f5d8c;
+  font: 700 14px var(--font); color: #2f5d8c;
   background: #fff; border: 1px solid #2f5d8c; border-radius: 4px; padding: 1px 6px;
 }
 
@@ -166,7 +169,7 @@ body[data-view="plan"] .confetti { display: none; }
 .planpanel h4 { margin: 0 0 8px; font-size: 12px; text-transform: none; color: #5b6b7d; font-weight: 700; }
 .planpanel h4 span { color: #1d2733; font-weight: 600; margin-left: 4px; }
 .planpanel button {
-  font: 600 13px system-ui, sans-serif; border: 1px solid #b8c4d2; border-radius: 6px;
+  font: 600 13px var(--font); border: 1px solid #b8c4d2; border-radius: 6px;
   box-shadow: none; padding: 6px 10px; background: #f7f9fc; color: #1d2733;
 }
 .planpanel button:hover { background: #e9f0f8; }
@@ -211,9 +214,9 @@ table.cubes td.no { color: #c0392b; font-weight: 700; }
 body[data-view="plan"] .holdbar {
   left: calc(var(--panel) + (100vw - var(--panel)) / 2);
   border: 1px solid #b8c4d2; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,.12);
-  font-family: system-ui, sans-serif; font-size: 13px;
+  font-family: var(--font); font-size: 13px;
 }
-body[data-view="plan"] .holdbar button { border: 1px solid #b8c4d2; border-radius: 6px; box-shadow: none; font: 600 13px system-ui, sans-serif; }
+body[data-view="plan"] .holdbar button { border: 1px solid #b8c4d2; border-radius: 6px; box-shadow: none; font: 600 13px var(--font); }
 body[data-view="plan"] .holdbar button.primary { background: #3d7cc9; border-color: #3d7cc9; }
 body[data-view="plan"] .hold-info { font-size: 14px; }
 
@@ -243,7 +246,7 @@ body[data-locked] .viewbar { display: none; }
    Maße, Maßlinien, technische Zeichnung
    ============================================================ */
 .dim {
-  font: 600 11px ui-monospace, "SF Mono", Consolas, monospace; color: #1d2733;
+  font: 600 11px var(--font); color: #1d2733;
   background: rgba(255,255,255,.92); padding: 0 4px; border-radius: 2px; white-space: nowrap;
 }
 .status:empty { display: none; }
@@ -252,11 +255,11 @@ body[data-locked] .viewbar { display: none; }
 .planpanel button.mini { margin-left: auto; padding: 2px 8px; font-size: 11px; }
 .mass-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
 .mass-grid label { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: #5b6b7d; margin: 0; }
-.mass-grid input { width: 100%; box-sizing: border-box; font: 600 13px system-ui, sans-serif; padding: 4px 6px; border: 1px solid #b8c4d2; border-radius: 5px; }
+.mass-grid input { width: 100%; box-sizing: border-box; font: 600 13px var(--font); padding: 4px 6px; border: 1px solid #b8c4d2; border-radius: 5px; }
 .mass-grid input.bad { border-color: #c0392b; background: #fdecea; }
 table.mass-info { width: 100%; border-collapse: collapse; margin: 10px 0 8px; font-size: 12px; }
 table.mass-info th { text-align: left; font-weight: 500; color: #5b6b7d; padding: 2px 0; }
-table.mass-info td { text-align: right; font: 600 12px ui-monospace, Consolas, monospace; padding: 2px 0; }
+table.mass-info td { text-align: right; font: 600 12px var(--font); padding: 2px 0; }
 
 /* ============================================================
    Demo: Erklärung, Sprache
@@ -277,7 +280,7 @@ table.mass-info td { text-align: right; font: 600 12px ui-monospace, Consolas, m
 .explain.bad[dir="rtl"] { border-right-color: #e8590c; }
 @keyframes pop { from { opacity: 0; transform: translate(-50%, 10px); } }
 body[data-view="plan"] .explain { display: none !important; }
-select.lang { font: 600 14px system-ui, sans-serif; border-radius: 10px; padding: 6px 8px; border: 2px solid #e2d3b9; background: #fff; }
+select.lang { font: 600 14px var(--font); border-radius: 10px; padding: 6px 8px; border: 2px solid #e2d3b9; background: #fff; }
 .holdbar .why { background: #fff6d6; }
 
 /* ============================================================
@@ -286,7 +289,7 @@ select.lang { font: 600 14px system-ui, sans-serif; border-radius: 10px; padding
 .editor-overlay {
   position: fixed; inset: 0; z-index: 100; background: rgba(20,30,45,.45);
   display: flex; align-items: center; justify-content: center; padding: 16px;
-  font: 13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1d2733;
+  font: 13px var(--font); color: #1d2733;
 }
 .editor {
   background: #fff; border-radius: 12px; width: min(1100px, 100%); max-height: 100%;
@@ -299,7 +302,7 @@ select.lang { font: 600 14px system-ui, sans-serif; border-radius: 10px; padding
 .editor .body { overflow: auto; padding: 12px 16px; flex: 1; }
 .editor .msg { margin-right: auto; color: #9b2c22; font-weight: 600; }
 .editor button {
-  font: 600 13px system-ui, sans-serif; border: 1px solid #b8c4d2; border-radius: 6px;
+  font: 600 13px var(--font); border: 1px solid #b8c4d2; border-radius: 6px;
   padding: 6px 10px; background: #f7f9fc; color: #1d2733; cursor: pointer; box-shadow: none;
 }
 .editor button:hover { background: #e9f0f8; }
@@ -310,7 +313,7 @@ select.lang { font: 600 14px system-ui, sans-serif; border-radius: 10px; padding
 .editor .seg button + button { border-left: 1px solid #b8c4d2; }
 .editor .seg button.on { background: #3d7cc9; color: #fff; }
 .editor .intro { margin: 0 0 10px; color: #5b6b7d; }
-.editor select, .editor input, .editor textarea { font: 13px system-ui, sans-serif; border: 1px solid #b8c4d2; border-radius: 5px; padding: 4px 6px; box-sizing: border-box; }
+.editor select, .editor input, .editor textarea { font: 13px var(--font); border: 1px solid #b8c4d2; border-radius: 5px; padding: 4px 6px; box-sizing: border-box; }
 .editor .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 table.ed-cubes { border-collapse: collapse; width: 100%; }
 table.ed-cubes th { text-align: left; color: #5b6b7d; font-weight: 600; padding: 4px; border-bottom: 1px solid #d3dce6; }
@@ -330,7 +333,7 @@ table.ed-cubes td.bad { color: #c0392b; font-weight: 600; }
 .editor .file input { display: none; }
 .editor .add { margin-top: 10px; }
 .editor .json { padding: 10px 16px; border-top: 1px solid #e6ecf2; }
-.editor .json textarea { width: 100%; font-family: ui-monospace, Consolas, monospace; }
+.editor .json textarea { width: 100%; font-family: var(--font); }
 
 /* ============================================================
    Fußleiste mit Impressum (beide Ansichten)
@@ -342,7 +345,7 @@ body[data-view="demo"] { --foot: 46px; }
 .sitefoot {
   position: fixed; left: 0; right: 0; bottom: 0; height: var(--foot); z-index: 15;
   display: flex; align-items: center; gap: 14px; padding: 0 14px;
-  font: 11px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font: 11px var(--font);
 }
 .footlinks { display: flex; gap: 14px; margin-left: auto; }
 .sitefoot a { color: inherit; }
@@ -362,13 +365,13 @@ body[data-view="plan"] .holdbar { bottom: calc(16px + var(--foot)); }
 body[data-view="demo"] {
   --aha-green: #045041; --aha-green-deep: #033a2f; --aha-orange: #e84e0f; --aha-orange-hover: #c9420c;
   --aha-light: #c5d984; --aha-grey: #f2f0ef; --aha-muted: #5b6461; --aha-line: #e2e6e3;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: var(--font);
   color: #0b1215;
   background: radial-gradient(ellipse at 50% 35%, #ffffff 0%, var(--aha-grey) 55%, #dbe8e4 100%);
 }
 body[data-view="demo"] .sitefoot {
   background: var(--aha-green); color: #fff; border-top: 4px solid var(--aha-orange);
-  font: 13px "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font: 13px var(--font);
 }
 body[data-view="demo"] .footlogo { height: 30px; width: auto; }
 body[data-view="demo"] .footnote { color: #cddcd9; }
@@ -406,7 +409,7 @@ body[data-view="demo"] .help-card li::before {
 body[data-view="demo"] .overlay { background: rgba(3,58,47,.35); }
 body[data-view="demo"] .settings select, body[data-view="demo"] select.lang {
   border: 2px solid var(--aha-green); border-radius: 8px; color: var(--aha-green); background: #fff;
-  font: 700 14px "Helvetica Neue", Helvetica, Arial, sans-serif; padding: 6px 8px;
+  font: 700 14px var(--font); padding: 6px 8px;
 }
 body[data-view="demo"] .settings h3 { color: var(--aha-green); }
 body[data-view="demo"] .settings input[type="checkbox"] { accent-color: var(--aha-green); }
@@ -468,3 +471,11 @@ body[data-view="plan"] .holdbar { padding-left: 16px; padding-right: 16px; }
   .holdbar { padding-left: 14px; padding-right: 50px; }
   .holdbar[dir="rtl"] { padding-left: 50px; padding-right: 14px; }
 }
+
+/* Umschaltleiste oben behält in der Demo ihr eigenes Aussehen */
+body[data-view="demo"] .viewbar .seg button {
+  border: 0; border-radius: 0; background: transparent; color: inherit; transform: none; font-weight: 600;
+}
+body[data-view="demo"] .viewbar .seg button + button { border-left: 1px solid #5b6b7d; }
+body[data-view="demo"] .viewbar .seg button:hover { background: rgba(255,255,255,.08); }
+body[data-view="demo"] .viewbar .seg button.on { background: #3d7cc9; color: #fff; }
